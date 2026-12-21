@@ -1,0 +1,28 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o ilm-ka-safar-android.zip -d game
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: gradle -p game assembleDebug
+      - name: Signed AAB for Play Store
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > game/upload.jks
+            gradle -p game bundleRelease
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-files
+          path: |
+            game/app/build/outputs/apk/debug/*.apk
+            game/app/build/outputs/bundle/release/*.aab
