@@ -9,7 +9,7 @@ android {
         applicationId 'pk.ilmkasafar.game'
         minSdk 24
         targetSdk 36
-        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
         versionName '1.1'
     }
     signingConfigs {
