@@ -1,4 +1,4 @@
-name: Build APK
+name: Build
 on: [push, workflow_dispatch]
 permissions:
   contents: write
@@ -7,30 +7,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o ilm-ka-safar-android.zip -d game
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
-      - run: gradle -p game assembleDebug
-      - name: Signed AAB for Play Store
+      - name: Add signing key if present
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > game/upload.jks
-            gradle -p game bundleRelease
-          fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-files
-          path: |
-            game/app/build/outputs/apk/debug/*.apk
-            game/app/build/outputs/bundle/release/*.aab
-      - name: Direct download link for the test APK
+          if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > game/upload.jks; echo "SIGNED=1" >> $GITHUB_ENV; fi
+      - name: Build signed release
+        if: env.SIGNED == '1'
+        run: |
+          gradle -p game assembleRelease bundleRelease
+          cp game/app/build/outputs/apk/release/app-release.apk journey-of-knowledge.apk
+          cp game/app/build/outputs/bundle/release/app-release.aab journey-of-knowledge.aab
+      - name: Build test APK (no signing key yet)
+        if: env.SIGNED != '1'
+        run: |
+          gradle -p game assembleDebug
+          cp game/app/build/outputs/apk/debug/app-debug.apk journey-of-knowledge.apk
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp game/app/build/outputs/apk/debug/app-debug.apk ilm-ka-safar.apk
-          gh release create "test-${{ github.run_number }}" ilm-ka-safar.apk --title "Test APK ${{ github.run_number }}" --notes "Test build"
+          gh release create "v${{ github.run_number }}" journey-of-knowledge.* --title "Build ${{ github.run_number }}" --notes "signed=${SIGNED:-0}"

@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+
+def hasKey = rootProject.file('upload.jks').exists()
+
+android {
+    namespace 'pk.ilmkasafar.game'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'pk.ilmkasafar.game'
+        minSdk 24
+        targetSdk 36
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName '1.1'
+    }
+    signingConfigs {
+        release {
+            if (hasKey) {
+                storeFile rootProject.file('upload.jks')
+                storePassword 'journey2026'
+                keyAlias 'upload'
+                keyPassword 'journey2026'
+            }
+        }
+    }
+    buildTypes {
+        release { if (hasKey) signingConfig signingConfigs.release }
+    }
+    lint { abortOnError false; checkReleaseBuilds false }
+}

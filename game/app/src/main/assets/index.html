@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f5c6e">
+<title>Journey of Knowledge</title>
+<style>
+:root{--bg:#eef3f4;--fg:#14212b;--card:#fff;--line:#d5dfe2;--brand:#0f5c6e;--on:#fff;--gold:#f2a900;--mut:#5b6b75}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c141a;--fg:#eef2f4;--card:#17232c;--line:#2a3b47;--brand:#7fd0e6;--on:#05222b;--mut:#9fb2bd}}
+:root[data-theme="dark"]{--bg:#0c141a;--fg:#eef2f4;--card:#17232c;--line:#2a3b47;--brand:#7fd0e6;--on:#05222b;--mut:#9fb2bd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.7 system-ui,"Noto Naskh Arabic",sans-serif}
+body.big{font-size:24px}
+main{max-width:640px;margin:auto;padding:0 16px 40px}
+header{background:linear-gradient(135deg,#0f5c6e,#1b8a7a);color:#fff;margin:0 -16px 16px;padding:22px 20px 30px;border-radius:0 0 28px 28px;box-shadow:0 4px 14px #0003}
+h1{margin:0;font-size:1.4em;color:#fff}
+h2{font-size:1.05em;margin:22px 4px 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+button{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;margin:10px 0;padding:10px 18px;font:inherit;text-align:start;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 8px #0001}
+button.primary{background:var(--brand);color:var(--on);justify-content:center;text-align:center;font-weight:700;border:0}
+button.back{width:auto;min-height:48px;border-radius:99px}
+button:disabled{opacity:.5}
+button:active{transform:scale(.98)}
+button small{display:block;color:var(--mut);font-size:.78em;line-height:1.3}
+button.primary small{color:inherit}
+.ic{font-style:normal;font-size:1.7em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.cat{flex-direction:column;justify-content:center;text-align:center;gap:4px;min-height:140px;position:relative}
+.cat.locked{opacity:.55}
+.bar{display:block;width:80%;height:6px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:-26px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;text-align:center;padding:8px;box-shadow:0 2px 8px #0001}
+.stats b{display:block;font-size:1.3em}.stats small{color:var(--mut)}
+.q{background:var(--card);border-inline-start:6px solid var(--gold);border-radius:14px;padding:16px;margin:10px 0;font-size:1.12em}
+progress{width:100%;height:10px;accent-color:var(--gold)}
+select{width:100%;min-height:56px;font:inherit;background:var(--card);color:var(--fg);border-radius:14px;padding:8px}
+:focus{outline:3px solid var(--gold);outline-offset:2px}
+#live{position:fixed;bottom:10px;inset-inline:16px;text-align:center;pointer-events:none}
+#live:not(:empty){background:var(--fg);color:var(--bg);border-radius:12px;padding:10px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="live" role="status" aria-live="polite"></div>
+<script>
+const CHANNELS=[{name:"YouTube: Bridge Tech",url:"https://youtube.com/@bridgetech-y3o"}];
+const LINK="https://play.google.com/store/apps/details?id=pk.ilmkasafar.game";
+const UI_RAW=`ur|اردو|rtl|علم کا سفر|کیٹگریز|مشن|سوال|سکے|ستارے|واپس|آج کا چیلنج|انعامات|دوستوں کو دعوت|ہمارے چینل|کھیلنے کا طریقہ|ترتیبات|زبان|درست|غلط، دوبارہ کوشش کریں|آگے|اشارہ (10 سکے)|سکے کافی نہیں|مشن مکمل|پہلی کوشش میں درست|دنیا اور خلا|انسانی جسم|پاکستان|جانور|ایجادات|دنیا کے ممالک|حساب|عددی نمونے|آواز کی یادداشت|آوازیں سنیں|نیچی آواز|درمیانی آواز|اونچی آواز|آواز|تھرتھراہٹ|بڑا متن|چالو|بند|پیغام کاپی ہو گیا|اگلا عدد کیا ہے؟|ہر سوال کا درست جواب چنیں۔ وقت کی کوئی پابندی نہیں۔|اسلامی معلومات|کھیل|سائنس|اس کیٹگری کو کھولنے کے لیے پچھلی کیٹگری کے سارے مشن مکمل کریں۔|آپ آج کا چیلنج مکمل کر چکے ہیں۔ نیا چیلنج کل ملے گا۔
+en|English|ltr|Journey of Knowledge|Categories|Mission|Question|Coins|Stars|Back|Daily challenge|Rewards|Invite friends|Our channels|How to play|Settings|Language|Correct|Wrong, try again|Next|Hint (10 coins)|Not enough coins|Mission complete|Right on first try|Space|Human body|Pakistan|Animals|Inventions|World|Maths|Number patterns|Sound memory|Play sounds|Low sound|Middle sound|High sound|Sound|Vibration|Large text|On|Off|Message copied|What is the next number?|Choose the right answer. There is no time limit.|Islamic knowledge|Sports|Science|Finish all missions of the previous category to unlock this one.|You have completed today's challenge. Come back tomorrow for a new one.
+hi|हिन्दी|ltr|ज्ञान की यात्रा|श्रेणियाँ|मिशन|प्रश्न|सिक्के|तारे|वापस|आज की चुनौती|इनाम|दोस्तों को बुलाएँ|हमारे चैनल|कैसे खेलें|सेटिंग्स|भाषा|सही|गलत, फिर कोशिश करें|आगे|संकेत (10 सिक्के)|सिक्के कम हैं|मिशन पूरा|पहली बार में सही|अंतरिक्ष|मानव शरीर|पाकिस्तान|जानवर|आविष्कार|दुनिया|गणित|संख्या पैटर्न|ध्वनि स्मृति|आवाज़ें सुनें|धीमा सुर|बीच का सुर|ऊँचा सुर|आवाज़|कंपन|बड़ा टेक्स्ट|चालू|बंद|संदेश कॉपी हो गया|अगली संख्या क्या है?|सही उत्तर चुनें। समय की कोई सीमा नहीं।|इस्लामी ज्ञान|खेल|विज्ञान|इसे खोलने के लिए पिछली श्रेणी के सभी मिशन पूरे करें।|आप आज की चुनौती पूरी कर चुके हैं। नई चुनौती कल मिलेगी।
+ar|العربية|rtl|رحلة المعرفة|الفئات|المهمة|السؤال|العملات|النجوم|رجوع|تحدي اليوم|الجوائز|ادعُ أصدقاءك|قنواتنا|طريقة اللعب|الإعدادات|اللغة|صحيح|خطأ، حاول مرة أخرى|التالي|تلميح (10 عملات)|العملات لا تكفي|اكتملت المهمة|صحيح من المحاولة الأولى|الفضاء|جسم الإنسان|باكستان|الحيوانات|الاختراعات|العالم|الحساب|أنماط الأعداد|ذاكرة الأصوات|استمع للأصوات|صوت منخفض|صوت متوسط|صوت مرتفع|الصوت|الاهتزاز|نص كبير|مفعل|متوقف|تم نسخ الرسالة|ما العدد التالي؟|اختر الإجابة الصحيحة. لا يوجد وقت محدد.|معلومات إسلامية|الرياضة|العلوم|أكمل جميع مهام الفئة السابقة لفتح هذه الفئة.|لقد أكملت تحدي اليوم. عد غدًا لتحدٍّ جديد.
+fa|فارسی|rtl|سفر دانش|دسته‌ها|مأموریت|پرسش|سکه|ستاره|بازگشت|چالش امروز|جایزه‌ها|دعوت دوستان|کانال‌های ما|روش بازی|تنظیمات|زبان|درست|نادرست، دوباره تلاش کنید|بعدی|راهنمایی (۱۰ سکه)|سکه کافی نیست|مأموریت کامل شد|درست در بار اول|فضا|بدن انسان|پاکستان|جانوران|اختراعات|جهان|حساب|الگوی اعداد|حافظه صدا|پخش صداها|صدای بم|صدای میانی|صدای زیر|صدا|لرزش|متن بزرگ|روشن|خاموش|پیام کپی شد|عدد بعدی چیست؟|پاسخ درست را انتخاب کنید. محدودیت زمانی نیست.|دانش اسلامی|ورزش|علوم|برای باز شدن این دسته، همه مأموریت‌های دسته قبلی را کامل کنید.|چالش امروز را کامل کردید. فردا برای چالش جدید برگردید.
+bn|বাংলা|ltr|জ্ঞানের যাত্রা|বিভাগ|মিশন|প্রশ্ন|কয়েন|তারা|ফিরে যান|আজকের চ্যালেঞ্জ|পুরস্কার|বন্ধুদের আমন্ত্রণ|আমাদের চ্যানেল|কীভাবে খেলবেন|সেটিংস|ভাষা|সঠিক|ভুল, আবার চেষ্টা করুন|পরের|ইঙ্গিত (১০ কয়েন)|যথেষ্ট কয়েন নেই|মিশন সম্পূর্ণ|প্রথমবারেই সঠিক|মহাকাশ|মানবদেহ|পাকিস্তান|প্রাণী|আবিষ্কার|বিশ্ব|অঙ্ক|সংখ্যার ধারা|শব্দ স্মৃতি|শব্দ শুনুন|নিচু সুর|মাঝারি সুর|উঁচু সুর|শব্দ|কম্পন|বড় লেখা|চালু|বন্ধ|বার্তা কপি হয়েছে|পরের সংখ্যা কত?|সঠিক উত্তর বেছে নিন। সময়সীমা নেই।|ইসলামী জ্ঞান|খেলাধুলা|বিজ্ঞান|এটি খুলতে আগের বিভাগের সব মিশন শেষ করুন।|আপনি আজকের চ্যালেঞ্জ শেষ করেছেন। নতুন চ্যালেঞ্জের জন্য কাল আসুন।
+es|Español|ltr|Viaje del saber|Categorías|Misión|Pregunta|Monedas|Estrellas|Atrás|Reto diario|Premios|Invitar amigos|Nuestros canales|Cómo jugar|Ajustes|Idioma|Correcto|Incorrecto, inténtalo otra vez|Siguiente|Pista (10 monedas)|No hay monedas suficientes|Misión completada|Aciertos a la primera|Espacio|Cuerpo humano|Pakistán|Animales|Inventos|Mundo|Matemáticas|Series numéricas|Memoria sonora|Escuchar sonidos|Sonido grave|Sonido medio|Sonido agudo|Sonido|Vibración|Texto grande|Sí|No|Mensaje copiado|¿Cuál es el siguiente número?|Elige la respuesta correcta. No hay límite de tiempo.|Saber islámico|Deportes|Ciencia|Completa todas las misiones de la categoría anterior para desbloquear esta.|Has completado el reto de hoy. Vuelve mañana para uno nuevo.
+fr|Français|ltr|Voyage du savoir|Catégories|Mission|Question|Pièces|Étoiles|Retour|Défi du jour|Récompenses|Inviter des amis|Nos chaînes|Comment jouer|Réglages|Langue|Correct|Faux, réessayez|Suivant|Indice (10 pièces)|Pas assez de pièces|Mission terminée|Réussies du premier coup|Espace|Corps humain|Pakistan|Animaux|Inventions|Monde|Calcul|Suites de nombres|Mémoire sonore|Écouter les sons|Son grave|Son moyen|Son aigu|Son|Vibration|Grand texte|Activé|Désactivé|Message copié|Quel est le nombre suivant ?|Choisissez la bonne réponse. Aucune limite de temps.|Culture islamique|Sports|Sciences|Terminez toutes les missions de la catégorie précédente pour débloquer celle-ci.|Vous avez terminé le défi du jour. Revenez demain pour un nouveau défi.
+pt|Português|ltr|Jornada do saber|Categorias|Missão|Pergunta|Moedas|Estrelas|Voltar|Desafio diário|Prêmios|Convidar amigos|Nossos canais|Como jogar|Configurações|Idioma|Correto|Errado, tente de novo|Próximo|Dica (10 moedas)|Moedas insuficientes|Missão concluída|Acertos de primeira|Espaço|Corpo humano|Paquistão|Animais|Invenções|Mundo|Matemática|Sequências|Memória sonora|Ouvir sons|Som grave|Som médio|Som agudo|Som|Vibração|Texto grande|Ligado|Desligado|Mensagem copiada|Qual é o próximo número?|Escolha a resposta certa. Não há limite de tempo.|Saber islâmico|Esportes|Ciências|Conclua todas as missões da categoria anterior para desbloquear esta.|Você concluiu o desafio de hoje. Volte amanhã para um novo.
+de|Deutsch|ltr|Reise des Wissens|Kategorien|Mission|Frage|Münzen|Sterne|Zurück|Tagesaufgabe|Belohnungen|Freunde einladen|Unsere Kanäle|Spielanleitung|Einstellungen|Sprache|Richtig|Falsch, noch einmal|Weiter|Tipp (10 Münzen)|Nicht genug Münzen|Mission geschafft|Beim ersten Versuch richtig|Weltraum|Menschlicher Körper|Pakistan|Tiere|Erfindungen|Welt|Rechnen|Zahlenfolgen|Klanggedächtnis|Töne abspielen|Tiefer Ton|Mittlerer Ton|Hoher Ton|Ton|Vibration|Große Schrift|An|Aus|Nachricht kopiert|Wie lautet die nächste Zahl?|Wähle die richtige Antwort. Kein Zeitlimit.|Islamwissen|Sport|Wissenschaft|Schließe alle Missionen der vorherigen Kategorie ab, um diese freizuschalten.|Du hast die Tagesaufgabe geschafft. Komm morgen für eine neue wieder.
+tr|Türkçe|ltr|Bilgi yolculuğu|Kategoriler|Görev|Soru|Jeton|Yıldız|Geri|Günün görevi|Ödüller|Arkadaş davet et|Kanallarımız|Nasıl oynanır|Ayarlar|Dil|Doğru|Yanlış, tekrar deneyin|İleri|İpucu (10 jeton)|Yeterli jeton yok|Görev tamamlandı|İlk denemede doğru|Uzay|İnsan vücudu|Pakistan|Hayvanlar|İcatlar|Dünya|Matematik|Sayı örüntüleri|Ses hafızası|Sesleri dinle|Kalın ses|Orta ses|İnce ses|Ses|Titreşim|Büyük yazı|Açık|Kapalı|Mesaj kopyalandı|Sıradaki sayı nedir?|Doğru cevabı seçin. Süre sınırı yok.|İslami bilgiler|Spor|Bilim|Bunu açmak için önceki kategorinin tüm görevlerini tamamlayın.|Günün görevini tamamladınız. Yeni görev için yarın tekrar gelin.
+id|Bahasa Indonesia|ltr|Perjalanan ilmu|Kategori|Misi|Pertanyaan|Koin|Bintang|Kembali|Tantangan harian|Hadiah|Undang teman|Saluran kami|Cara bermain|Pengaturan|Bahasa|Benar|Salah, coba lagi|Lanjut|Petunjuk (10 koin)|Koin tidak cukup|Misi selesai|Benar pada percobaan pertama|Antariksa|Tubuh manusia|Pakistan|Hewan|Penemuan|Dunia|Berhitung|Pola angka|Ingatan suara|Putar suara|Nada rendah|Nada sedang|Nada tinggi|Suara|Getaran|Teks besar|Aktif|Mati|Pesan disalin|Angka berikutnya berapa?|Pilih jawaban yang benar. Tanpa batas waktu.|Pengetahuan Islam|Olahraga|Sains|Selesaikan semua misi kategori sebelumnya untuk membuka kategori ini.|Anda sudah menyelesaikan tantangan hari ini. Kembali besok untuk yang baru.
+ru|Русский|ltr|Путешествие знаний|Категории|Миссия|Вопрос|Монеты|Звёзды|Назад|Задание дня|Награды|Пригласить друзей|Наши каналы|Как играть|Настройки|Язык|Верно|Неверно, попробуйте ещё|Далее|Подсказка (10 монет)|Не хватает монет|Миссия выполнена|Верно с первой попытки|Космос|Тело человека|Пакистан|Животные|Изобретения|Мир|Арифметика|Числовые ряды|Звуковая память|Прослушать звуки|Низкий звук|Средний звук|Высокий звук|Звук|Вибрация|Крупный текст|Вкл|Выкл|Сообщение скопировано|Какое число следующее?|Выберите правильный ответ. Время не ограничено.|Знания об исламе|Спорт|Наука|Выполните все миссии предыдущей категории, чтобы открыть эту.|Вы выполнили задание дня. Возвращайтесь завтра за новым.
+zh|中文|ltr|知识之旅|分类|任务|题目|金币|星星|返回|每日挑战|奖励|邀请好友|我们的频道|玩法|设置|语言|正确|错了，再试一次|下一题|提示（10金币）|金币不足|任务完成|一次答对|太空|人体|巴基斯坦|动物|发明|世界|算术|数字规律|声音记忆|播放声音|低音|中音|高音|声音|振动|大字体|开|关|消息已复制|下一个数字是什么？|请选择正确答案。没有时间限制。|伊斯兰知识|体育|科学|完成上一分类的所有任务即可解锁本分类。|你已完成今日挑战，明天再来挑战新的吧。
+`,Q_RAW=`#space
+سورج کے سب سے قریب سیارہ؟|عطارد|زہرہ|مریخ
+Which planet is closest to the Sun?|Mercury|Venus|Mars
+सूर्य के सबसे निकट ग्रह कौन सा है?|बुध|शुक्र|मंगल
+سرخ سیارہ کون سا ہے؟|مریخ|مشتری|زحل
+Which is called the Red Planet?|Mars|Jupiter|Saturn
+लाल ग्रह किसे कहते हैं?|मंगल|बृहस्पति|शनि
+سب سے بڑا سیارہ کون سا ہے؟|مشتری|زحل|زمین
+Which is the largest planet?|Jupiter|Saturn|Earth
+सबसे बड़ा ग्रह कौन सा है?|बृहस्पति|शनि|पृथ्वी
+اپنے نمایاں حلقوں کے لیے مشہور سیارہ؟|زحل|مریخ|عطارد
+Which planet is famous for its bright rings?|Saturn|Mars|Mercury
+अपने चमकीले छल्लों के लिए प्रसिद्ध ग्रह?|शनि|मंगल|बुध
+سب سے گرم سیارہ کون سا ہے؟|زہرہ|عطارد|مشتری
+Which is the hottest planet?|Venus|Mercury|Jupiter
+सबसे गर्म ग्रह कौन सा है?|शुक्र|बुध|बृहस्पति
+سورج کیا ہے؟|ستارہ|سیارہ|چاند
+What is the Sun?|A star|A planet|A moon
+सूर्य क्या है?|तारा|ग्रह|उपग्रह
+زمین کا قدرتی سیارچہ؟|چاند|زہرہ|سورج
+What is Earth's natural satellite?|The Moon|Venus|The Sun
+पृथ्वी का प्राकृतिक उपग्रह?|चंद्रमा|शुक्र|सूर्य
+زمین سورج کا چکر کتنے عرصے میں لگاتی ہے؟|ایک سال|ایک دن|ایک مہینہ
+How long does Earth take to orbit the Sun?|One year|One day|One month
+पृथ्वी सूर्य का चक्कर कितने समय में लगाती है?|एक साल|एक दिन|एक महीना
+دن اور رات کیوں بنتے ہیں؟|زمین کے اپنے محور پر گھومنے سے|چاند کے گھومنے سے|بادلوں سے
+What causes day and night?|Earth spinning on its axis|The Moon moving|Clouds
+दिन और रात क्यों होते हैं?|पृथ्वी के अपनी धुरी पर घूमने से|चंद्रमा के घूमने से|बादलों से
+چاند پر پہلا قدم کس نے رکھا؟|نیل آرمسٹرانگ|یوری گاگارین|بز ایلڈرن
+Who first walked on the Moon?|Neil Armstrong|Yuri Gagarin|Buzz Aldrin
+चंद्रमा पर पहला कदम किसने रखा?|नील आर्मस्ट्रांग|यूरी गागारिन|बज़ एल्ड्रिन
+خلا میں جانے والا پہلا انسان؟|یوری گاگارین|نیل آرمسٹرانگ|جان گلین
+Who was the first human in space?|Yuri Gagarin|Neil Armstrong|John Glenn
+अंतरिक्ष में जाने वाला पहला इंसान?|यूरी गागारिन|नील आर्मस्ट्रांग|जॉन ग्लेन
+ہماری کہکشاں کا نام؟|ملکی وے|اینڈرومیڈا|اورائن
+What is our galaxy called?|Milky Way|Andromeda|Orion
+हमारी आकाशगंगा का नाम?|मिल्की वे|एंड्रोमेडा|ओरायन
+سورج سے سب سے دور سیارہ؟|نیپچون|یورینس|زحل
+Which planet is farthest from the Sun?|Neptune|Uranus|Saturn
+सूर्य से सबसे दूर ग्रह?|नेपच्यून|अरुण|शनि
+نظامِ شمسی میں کتنے سیارے ہیں؟|8|7|10
+How many planets are in the solar system?|8|7|10
+सौर मंडल में कितने ग्रह हैं?|8|7|10
+کس سیارے کو صبح کا ستارہ کہتے ہیں؟|زہرہ|مریخ|زحل
+Which planet is called the Morning Star?|Venus|Mars|Saturn
+भोर का तारा किस ग्रह को कहते हैं?|शुक्र|मंगल|शनि
+سورج گرہن میں سورج کے سامنے کیا آتا ہے؟|چاند|مریخ|زہرہ
+In a solar eclipse, what blocks the Sun?|The Moon|Mars|Venus
+सूर्य ग्रहण में सूर्य के सामने क्या आता है?|चंद्रमा|मंगल|शुक्र
+چاند زمین کا چکر تقریباً کتنے دن میں لگاتا ہے؟|27|7|365
+About how many days does the Moon take to orbit Earth?|27|7|365
+चंद्रमा पृथ्वी का चक्कर लगभग कितने दिन में लगाता है?|27|7|365
+چاند پر انسان پہلی بار کس سال اترا؟|1969|1959|1979
+In which year did humans first land on the Moon?|1969|1959|1979
+इंसान पहली बार चंद्रमा पर किस वर्ष उतरा?|1969|1959|1979
+سورج کی روشنی زمین تک تقریباً کتنی دیر میں پہنچتی ہے؟|8 منٹ|8 سیکنڈ|8 گھنٹے
+About how long does sunlight take to reach Earth?|8 minutes|8 seconds|8 hours
+सूर्य का प्रकाश पृथ्वी तक लगभग कितनी देर में पहुँचता है?|8 मिनट|8 सेकंड|8 घंटे
+سرخ بڑے دھبے (طوفان) والا سیارہ؟|مشتری|مریخ|نیپچون
+Which planet has the Great Red Spot?|Jupiter|Mars|Neptune
+विशाल लाल धब्बे वाला ग्रह?|बृहस्पति|मंगल|नेपच्यून
+#body
+خون کو کون پمپ کرتا ہے؟|دل|جگر|گردہ
+Which organ pumps blood?|Heart|Liver|Kidney
+रक्त को कौन पंप करता है?|हृदय|यकृत|गुर्दा
+بالغ انسان میں کتنی ہڈیاں ہوتی ہیں؟|206|106|306
+How many bones does an adult have?|206|106|306
+वयस्क इंसान में कितनी हड्डियाँ होती हैं?|206|106|306
+سب سے بڑا عضو؟|جلد|جگر|دماغ
+What is the largest organ?|Skin|Liver|Brain
+सबसे बड़ा अंग?|त्वचा|यकृत|मस्तिष्क
+سانس لینے کا بنیادی عضو؟|پھیپھڑے|معدہ|گردے
+Which organs are used for breathing?|Lungs|Stomach|Kidneys
+साँस लेने के मुख्य अंग?|फेफड़े|आमाशय|गुर्दे
+پیشاب کون سا عضو بناتا ہے؟|گردے|دل|پھیپھڑے
+Which organs make urine?|Kidneys|Heart|Lungs
+मूत्र कौन से अंग बनाते हैं?|गुर्दे|हृदय|फेफड़े
+جسم کا کنٹرول مرکز؟|دماغ|دل|معدہ
+What is the body's control centre?|Brain|Heart|Stomach
+शरीर का नियंत्रण केंद्र?|मस्तिष्क|हृदय|आमाशय
+سب سے لمبی ہڈی؟|ران کی ہڈی|پنڈلی کی ہڈی|بازو کی ہڈی
+What is the longest bone?|Thigh bone|Shin bone|Upper arm bone
+सबसे लंबी हड्डी?|जाँघ की हड्डी|पिंडली की हड्डी|बाँह की हड्डी
+آکسیجن کون لے کر جاتا ہے؟|سرخ خلیے|سفید خلیے|پلیٹلیٹس
+What carries oxygen in blood?|Red cells|White cells|Platelets
+रक्त में ऑक्सीजन कौन ले जाता है?|लाल कोशिकाएँ|श्वेत कोशिकाएँ|प्लेटलेट्स
+بیماریوں سے کون لڑتا ہے؟|سفید خلیے|سرخ خلیے|ہڈیاں
+Which cells fight disease?|White cells|Red cells|Bone cells
+बीमारियों से कौन लड़ता है?|श्वेत कोशिकाएँ|लाल कोशिकाएँ|अस्थि कोशिकाएँ
+خون جمانے میں کون مدد کرتا ہے؟|پلیٹلیٹس|سرخ خلیے|اعصاب
+What helps blood to clot?|Platelets|Red cells|Nerves
+रक्त जमने में कौन मदद करता है?|प्लेटलेट्स|लाल कोशिकाएँ|तंत्रिकाएँ
+دھوپ سے جلد میں کون سا وٹامن بنتا ہے؟|وٹامن ڈی|وٹامن سی|وٹامن اے
+Which vitamin does skin make from sunlight?|Vitamin D|Vitamin C|Vitamin A
+धूप से त्वचा में कौन सा विटामिन बनता है?|विटामिन डी|विटामिन सी|विटामिन ए
+بالغ کے عموماً کتنے دانت ہوتے ہیں؟|32|20|40
+How many teeth does an adult usually have?|32|20|40
+वयस्क के आम तौर पर कितने दाँत होते हैं?|32|20|40
+توازن رکھنے میں جسم کا کون سا حصہ مدد کرتا ہے؟|اندرونی کان|ناک|زبان
+Which part helps keep balance?|Inner ear|Nose|Tongue
+संतुलन बनाने में कौन सा भाग मदद करता है?|आंतरिक कान|नाक|जीभ
+ذائقہ کس سے محسوس ہوتا ہے؟|زبان|کان|کہنی
+What do we taste with?|Tongue|Ear|Elbow
+स्वाद किससे महसूस होता है?|जीभ|कान|कोहनी
+صفرا کون سا عضو بناتا ہے؟|جگر|معدہ|دل
+Which organ makes bile?|Liver|Stomach|Heart
+पित्त कौन सा अंग बनाता है?|यकृत|आमाशय|हृदय
+غذا سب سے زیادہ کہاں جذب ہوتی ہے؟|چھوٹی آنت|بڑی آنت|منہ
+Where are most nutrients absorbed?|Small intestine|Large intestine|Mouth
+सबसे अधिक पोषण कहाँ अवशोषित होता है?|छोटी आंत|बड़ी आंत|मुँह
+ہڈیوں کی مضبوطی کے لیے اہم معدنیات؟|کیلشیم|سونا|تانبا
+Which mineral is key for strong bones?|Calcium|Gold|Copper
+मज़बूत हड्डियों के लिए ज़रूरी खनिज?|कैल्शियम|सोना|ताँबा
+خون کی کمی میں اکثر کس چیز کی قلت ہوتی ہے؟|آئرن|نمک|چینی
+Anaemia is often due to a lack of what?|Iron|Salt|Sugar
+खून की कमी अक्सर किसकी कमी से होती है?|आयरन|नमक|चीनी
+انسان کے عام طور پر کتنے پھیپھڑے ہوتے ہیں؟|2|1|4
+How many lungs does a person usually have?|2|1|4
+इंसान के आम तौर पर कितने फेफड़े होते हैं?|2|1|4
+آنکھ میں روشنی محسوس کرنے والا پردہ؟|ریٹینا|پلک|بھنویں
+Which layer of the eye senses light?|Retina|Eyelid|Eyebrow
+आँख में प्रकाश महसूस करने वाला परदा?|रेटिना|पलक|भौंह
+#pak
+پاکستان کا دارالحکومت؟|اسلام آباد|کراچی|لاہور
+What is the capital of Pakistan?|Islamabad|Karachi|Lahore
+पाकिस्तान की राजधानी?|इस्लामाबाद|कराची|लाहौर
+قومی جانور؟|مارخور|شیر|اونٹ
+National animal of Pakistan?|Markhor|Lion|Camel
+पाकिस्तान का राष्ट्रीय पशु?|मारखोर|शेर|ऊँट
+قومی پھول؟|چنبیلی|گلاب|کنول
+National flower of Pakistan?|Jasmine|Rose|Lotus
+पाकिस्तान का राष्ट्रीय फूल?|चमेली|गुलाब|कमल
+قومی زبان؟|اردو|پنجابی|سندھی
+National language of Pakistan?|Urdu|Punjabi|Sindhi
+पाकिस्तान की राष्ट्रीय भाषा?|उर्दू|पंजाबी|सिंधी
+پاکستان کس سال بنا؟|1947|1940|1956
+In which year was Pakistan founded?|1947|1940|1956
+पाकिस्तान किस वर्ष बना?|1947|1940|1956
+قومی ترانہ کس نے لکھا؟|حفیظ جالندھری|علامہ اقبال|فیض احمد فیض
+Who wrote the national anthem?|Hafeez Jalandhari|Allama Iqbal|Faiz Ahmed Faiz
+राष्ट्रगान किसने लिखा?|हफ़ीज़ जालंधरी|अल्लामा इक़बाल|फ़ैज़ अहमद फ़ैज़
+پہلے گورنر جنرل؟|قائدِ اعظم|لیاقت علی خان|اسکندر مرزا
+First Governor-General of Pakistan?|Quaid-e-Azam|Liaquat Ali Khan|Iskander Mirza
+पहले गवर्नर जनरल?|क़ायदे आज़म|लियाक़त अली ख़ान|इस्कंदर मिर्ज़ा
+پہلے وزیرِ اعظم؟|لیاقت علی خان|قائدِ اعظم|ایوب خان
+First Prime Minister of Pakistan?|Liaquat Ali Khan|Quaid-e-Azam|Ayub Khan
+पहले प्रधानमंत्री?|लियाक़त अली ख़ान|क़ायदे आज़म|अय्यूब ख़ान
+سب سے لمبا دریا؟|سندھ|جہلم|راوی
+Longest river in Pakistan?|Indus|Jhelum|Ravi
+सबसे लंबी नदी?|सिंधु|झेलम|रावी
+رقبے میں سب سے بڑا صوبہ؟|بلوچستان|پنجاب|سندھ
+Largest province by area?|Balochistan|Punjab|Sindh
+क्षेत्रफल में सबसे बड़ा प्रांत?|बलूचिस्तान|पंजाब|सिंध
+آبادی میں سب سے بڑا صوبہ؟|پنجاب|سندھ|بلوچستان
+Most populous province?|Punjab|Sindh|Balochistan
+सबसे अधिक आबादी वाला प्रांत?|पंजाब|सिंध|बलूचिस्तान
+پاکستان کی بلند ترین چوٹی؟|کے ٹو|نانگا پربت|تیریچ میر
+Highest peak in Pakistan?|K2|Nanga Parbat|Tirich Mir
+सबसे ऊँची चोटी?|के2|नंगा पर्वत|तिरिच मीर
+علامہ اقبال کہاں پیدا ہوئے؟|سیالکوٹ|لاہور|ملتان
+Where was Allama Iqbal born?|Sialkot|Lahore|Multan
+अल्लामा इक़बाल कहाँ पैदा हुए?|सियालकोट|लाहौर|मुल्तान
+مینارِ پاکستان کس شہر میں ہے؟|لاہور|کراچی|پشاور
+Minar-e-Pakistan is in which city?|Lahore|Karachi|Peshawar
+मीनारे पाकिस्तान किस शहर में है?|लाहौर|कराची|पेशावर
+موہنجوداڑو کس صوبے میں ہے؟|سندھ|پنجاب|خیبر پختونخوا
+Mohenjo-daro is in which province?|Sindh|Punjab|Khyber Pakhtunkhwa
+मोहनजोदड़ो किस प्रांत में है?|सिंध|पंजाब|ख़ैबर पख़्तूनख़्वा
+قومی کھیل کے طور پر عام طور پر مشہور؟|ہاکی|کرکٹ|کبڈی
+Which is popularly known as the national game?|Hockey|Cricket|Kabaddi
+आम तौर पर राष्ट्रीय खेल किसे माना जाता है?|हॉकी|क्रिकेट|कबड्डी
+پاکستان نے کرکٹ ورلڈ کپ کس سال جیتا؟|1992|1987|1999
+When did Pakistan win the Cricket World Cup?|1992|1987|1999
+पाकिस्तान ने क्रिकेट विश्व कप कब जीता?|1992|1987|1999
+کرنسی؟|روپیہ|ٹکا|ریال
+What is the currency?|Rupee|Taka|Riyal
+मुद्रा क्या है?|रुपया|टका|रियाल
+قومی پرندہ؟|چکور|مور|عقاب
+National bird of Pakistan?|Chukar partridge|Peacock|Eagle
+पाकिस्तान का राष्ट्रीय पक्षी?|चकोर|मोर|उक़ाब
+قومی درخت؟|دیودار|برگد|آم
+National tree of Pakistan?|Deodar|Banyan|Mango
+राष्ट्रीय वृक्ष?|देवदार|बरगद|आम
+گوادر کس سمندر کے کنارے ہے؟|بحیرۂ عرب|بحیرۂ احمر|بحیرۂ روم
+Gwadar lies on which sea?|Arabian Sea|Red Sea|Mediterranean Sea
+ग्वादर किस सागर के किनारे है?|अरब सागर|लाल सागर|भूमध्य सागर
+#animals
+سب سے بڑا جانور؟|نیلی وہیل|ہاتھی|زرافہ
+Largest animal?|Blue whale|Elephant|Giraffe
+सबसे बड़ा जानवर?|नीली व्हेल|हाथी|जिराफ़
+سب سے اونچا جانور؟|زرافہ|ہاتھی|اونٹ
+Tallest animal?|Giraffe|Elephant|Camel
+सबसे ऊँचा जानवर?|जिराफ़|हाथी|ऊँट
+زمین پر سب سے تیز دوڑنے والا؟|چیتا|گھوڑا|شیر
+Fastest land animal?|Cheetah|Horse|Lion
+ज़मीन पर सबसे तेज़ दौड़ने वाला?|चीता|घोड़ा|शेर
+اڑنے والا دودھ پلانے والا جانور؟|چمگادڑ|الو|شترمرغ
+Which mammal can truly fly?|Bat|Owl|Ostrich
+कौन सा स्तनधारी उड़ सकता है?|चमगादड़|उल्लू|शुतुरमुर्ग
+سب سے بڑا پرندہ؟|شترمرغ|عقاب|مور
+Largest living bird?|Ostrich|Eagle|Peacock
+सबसे बड़ा पक्षी?|शुतुरमुर्ग|उक़ाब|मोर
+صحرا کا جہاز کسے کہتے ہیں؟|اونٹ|گھوڑا|گدھا
+Which is the ship of the desert?|Camel|Horse|Donkey
+रेगिस्तान का जहाज़ किसे कहते हैं?|ऊँट|घोड़ा|गधा
+شہد کون بناتا ہے؟|شہد کی مکھی|تتلی|چیونٹی
+Who makes honey?|Honeybee|Butterfly|Ant
+शहद कौन बनाता है?|मधुमक्खी|तितली|चींटी
+مکڑی کی کتنی ٹانگیں ہوتی ہیں؟|8|6|10
+How many legs does a spider have?|8|6|10
+मकड़ी के कितने पैर होते हैं?|8|6|10
+کیڑے کی کتنی ٹانگیں ہوتی ہیں؟|6|8|4
+How many legs does an insect have?|6|8|4
+कीट के कितने पैर होते हैं?|6|8|4
+مینڈک کے بچے کو کیا کہتے ہیں؟|ٹیڈپول|چوزہ|میمنا
+What is a baby frog called?|Tadpole|Chick|Lamb
+मेंढक के बच्चे को क्या कहते हैं?|टैडपोल|चूज़ा|मेमना
+کینگرو کہاں کا مشہور جانور ہے؟|آسٹریلیا|افریقہ|ایشیا
+Kangaroos are native to which place?|Australia|Africa|Asia
+कंगारू कहाँ का प्रसिद्ध जानवर है?|ऑस्ट्रेलिया|अफ़्रीका|एशिया
+پانڈا زیادہ تر کیا کھاتا ہے؟|بانس|گوشت|مچھلی
+What do giant pandas mostly eat?|Bamboo|Meat|Fish
+पांडा ज़्यादातर क्या खाता है?|बाँस|मांस|मछली
+کون سا پرندہ اڑ نہیں سکتا؟|پینگوئن|کبوتر|طوطا
+Which bird cannot fly?|Penguin|Pigeon|Parrot
+कौन सा पक्षी उड़ नहीं सकता?|पेंगुइन|कबूतर|तोता
+آکٹوپس کے کتنے دل ہوتے ہیں؟|3|1|8
+How many hearts does an octopus have?|3|1|8
+ऑक्टोपस के कितने दिल होते हैं?|3|1|8
+رنگ بدلنے کے لیے مشہور جانور؟|گرگٹ|بکری|خرگوش
+Which animal is famous for changing colour?|Chameleon|Goat|Rabbit
+रंग बदलने के लिए प्रसिद्ध जानवर?|गिरगिट|बकरी|खरगोश
+گھوڑے کے بچے کو انگلش میں؟|فول|کَب|پپی
+What is a baby horse called?|Foal|Cub|Puppy
+घोड़े के बच्चे को अंग्रेज़ी में?|फ़ोल|कब|पपी
+مچھلی پانی میں کس سے سانس لیتی ہے؟|گلپھڑے|ناک|پر
+What do fish use to breathe in water?|Gills|Nose|Fins
+मछली पानी में किससे साँस लेती है?|गलफड़े|नाक|पंख
+انڈے دینے والا دودھ پلانے والا جانور؟|پلیٹی پس|گائے|بلی
+Which mammal lays eggs?|Platypus|Cow|Cat
+कौन सा स्तनधारी अंडे देता है?|प्लैटिपस|गाय|बिल्ली
+سب سے بڑا خشکی کا جانور؟|افریقی ہاتھی|گینڈا|دریائی گھوڑا
+Largest land animal?|African elephant|Rhino|Hippo
+ज़मीन का सबसे बड़ा जानवर?|अफ़्रीकी हाथी|गैंडा|दरियाई घोड़ा
+الو کس وقت زیادہ سرگرم ہوتا ہے؟|رات|دوپہر|صبح دس بجے
+When are most owls active?|At night|At noon|At ten in the morning
+उल्लू कब ज़्यादा सक्रिय होता है?|रात|दोपहर|सुबह दस बजे
+#tech
+بریل کس نے ایجاد کی؟|لوئی بریل|ایڈیسن|نیوٹن
+Who invented braille?|Louis Braille|Edison|Newton
+ब्रेल लिपि किसने बनाई?|लुई ब्रेल|एडिसन|न्यूटन
+بریل کے ایک خانے میں کتنے نقطے؟|6|4|10
+How many dots are in a braille cell?|6|4|10
+ब्रेल के एक खाने में कितने बिंदु?|6|4|10
+ٹیلی فون کا پیٹنٹ کس نے لیا؟|گراہم بیل|مارکونی|ٹیسلا
+Who patented the telephone?|Graham Bell|Marconi|Tesla
+टेलीफ़ोन का पेटेंट किसने लिया?|ग्राहम बेल|मार्कोनी|टेस्ला
+ہوائی جہاز کی پہلی کامیاب پرواز؟|رائٹ برادران|گراہم بیل|ایڈیسن
+Who made the first powered aeroplane flight?|Wright brothers|Graham Bell|Edison
+पहली सफल हवाई जहाज़ उड़ान?|राइट बंधु|ग्राहम बेल|एडिसन
+ورلڈ وائڈ ویب کس نے بنایا؟|ٹم برنرز لی|بل گیٹس|اسٹیو جابز
+Who invented the World Wide Web?|Tim Berners-Lee|Bill Gates|Steve Jobs
+वर्ल्ड वाइड वेब किसने बनाया?|टिम बर्नर्स-ली|बिल गेट्स|स्टीव जॉब्स
+سی پی یو کو کیا کہتے ہیں؟|کمپیوٹر کا دماغ|کمپیوٹر کی سکرین|کمپیوٹر کا کی بورڈ
+The CPU is often called the what?|Brain of the computer|Screen|Keyboard
+सीपीयू को क्या कहते हैं?|कंप्यूटर का दिमाग़|स्क्रीन|कीबोर्ड
+پینسلین کس نے دریافت کی؟|الیگزینڈر فلیمنگ|لوئی پاسچر|ڈارون
+Who discovered penicillin?|Alexander Fleming|Louis Pasteur|Darwin
+पेनिसिलिन की खोज किसने की?|अलेक्ज़ेंडर फ़्लेमिंग|लुई पाश्चर|डार्विन
+سکرین پڑھ کر سنانے والا سافٹ ویئر؟|سکرین ریڈر|کیلکولیٹر|کیمرہ
+Software that reads the screen aloud?|Screen reader|Calculator|Camera
+स्क्रीन पढ़कर सुनाने वाला सॉफ़्टवेयर?|स्क्रीन रीडर|कैलकुलेटर|कैमरा
+اینڈرائیڈ کا سکرین ریڈر؟|ٹاک بیک|وائس اوور|نریٹر
+Android's built-in screen reader?|TalkBack|VoiceOver|Narrator
+एंड्रॉइड का स्क्रीन रीडर?|टॉकबैक|वॉइसओवर|नैरेटर
+1 کلو بائٹ میں عام طور پر کتنے بائٹ (بائنری)؟|1024|100|512
+Bytes in one binary kilobyte?|1024|100|512
+एक बाइनरी किलोबाइट में कितने बाइट?|1024|100|512
+کمپیوٹر کس عددی نظام پر چلتا ہے؟|بائنری|رومن|اعشاریہ صرف
+Which number system do computers use?|Binary|Roman|Decimal only
+कंप्यूटर किस संख्या प्रणाली पर चलता है?|बाइनरी|रोमन|केवल दशमलव
+بلب کو عملی اور مقبول بنانے والا موجد؟|ایڈیسن|بریل|گلیلیو
+Who made the light bulb practical and popular?|Edison|Braille|Galileo
+बल्ब को व्यावहारिक बनाने वाले आविष्कारक?|एडिसन|ब्रेल|गैलीलियो
+درجہ حرارت ناپنے کا آلہ؟|تھرمامیٹر|بیرومیٹر|کمپاس
+What measures temperature?|Thermometer|Barometer|Compass
+तापमान मापने का यंत्र?|थर्मामीटर|बैरोमीटर|कम्पास
+سمت بتانے والا آلہ؟|کمپاس|ترازو|گھڑی
+What shows direction?|Compass|Scale|Clock
+दिशा बताने वाला यंत्र?|कम्पास|तराज़ू|घड़ी
+ڈاکٹر دل کی دھڑکن کس سے سنتا ہے؟|اسٹیتھوسکوپ|دوربین|خوردبین
+What do doctors use to hear the heartbeat?|Stethoscope|Telescope|Microscope
+डॉक्टर धड़कन किससे सुनता है?|स्टेथोस्कोप|दूरबीन|सूक्ष्मदर्शी
+دور کی چیزیں دیکھنے کا آلہ؟|دوربین|خوردبین|تھرمامیٹر
+What is used to see distant objects?|Telescope|Microscope|Thermometer
+दूर की चीज़ें देखने का यंत्र?|दूरबीन|सूक्ष्मदर्शी|थर्मामीटर
+وائی فائی کیا فراہم کرتا ہے؟|بغیر تار نیٹ ورک|بجلی|پانی
+What does Wi-Fi provide?|Wireless networking|Electricity|Water
+वाई-फ़ाई क्या देता है?|बिना तार का नेटवर्क|बिजली|पानी
+ای میل پتے میں کون سا نشان لازمی ہے؟|@|#|%
+Which symbol is in every email address?|@|#|%
+ईमेल पते में कौन सा चिह्न ज़रूरी है?|@|#|%
+ریڈیو کی ترقی سے مشہور نام؟|مارکونی|ڈارون|کولمبس
+Who is famous for developing radio?|Marconi|Darwin|Columbus
+रेडियो के विकास से जुड़ा प्रसिद्ध नाम?|मार्कोनी|डार्विन|कोलंबस
+چھاپہ خانے کے لیے مشہور؟|گٹن برگ|آئن سٹائن|نیوٹن
+Who is famous for the printing press?|Gutenberg|Einstein|Newton
+छापाख़ाने के लिए प्रसिद्ध?|गुटेनबर्ग|आइंस्टीन|न्यूटन
+#world
+سب سے بڑا براعظم؟|ایشیا|افریقہ|یورپ
+Largest continent?|Asia|Africa|Europe
+सबसे बड़ा महाद्वीप?|एशिया|अफ़्रीका|यूरोप
+سب سے بڑا سمندر؟|بحر الکاہل|بحر اوقیانوس|بحر ہند
+Largest ocean?|Pacific|Atlantic|Indian
+सबसे बड़ा महासागर?|प्रशांत|अटलांटिक|हिंद
+سب سے بلند پہاڑ؟|ایورسٹ|کے ٹو|کلیمنجارو
+Highest mountain above sea level?|Everest|K2|Kilimanjaro
+सबसे ऊँचा पर्वत?|एवरेस्ट|के2|किलिमंजारो
+رقبے میں سب سے بڑا ملک؟|روس|کینیڈا|چین
+Largest country by area?|Russia|Canada|China
+क्षेत्रफल में सबसे बड़ा देश?|रूस|कनाडा|चीन
+سب سے چھوٹا ملک؟|ویٹیکن سٹی|موناکو|مالدیپ
+Smallest country?|Vatican City|Monaco|Maldives
+सबसे छोटा देश?|वेटिकन सिटी|मोनाको|मालदीव
+جاپان کا دارالحکومت؟|ٹوکیو|بیجنگ|سیئول
+Capital of Japan?|Tokyo|Beijing|Seoul
+जापान की राजधानी?|टोक्यो|बीजिंग|सियोल
+ترکی کا دارالحکومت؟|انقرہ|استنبول|ازمیر
+Capital of Turkey?|Ankara|Istanbul|Izmir
+तुर्की की राजधानी?|अंकारा|इस्तांबुल|इज़मिर
+آسٹریلیا کا دارالحکومت؟|کینبرا|سڈنی|میلبورن
+Capital of Australia?|Canberra|Sydney|Melbourne
+ऑस्ट्रेलिया की राजधानी?|कैनबरा|सिडनी|मेलबर्न
+مصر کا دارالحکومت؟|قاہرہ|دمشق|بغداد
+Capital of Egypt?|Cairo|Damascus|Baghdad
+मिस्र की राजधानी?|काहिरा|दमिश्क|बग़दाद
+اہرام کس ملک میں مشہور ہیں؟|مصر|ایران|اٹلی
+The famous pyramids of Giza are in?|Egypt|Iran|Italy
+गीज़ा के पिरामिड कहाँ हैं?|मिस्र|ईरान|इटली
+تاج محل کس شہر میں ہے؟|آگرہ|دہلی|جے پور
+The Taj Mahal is in which city?|Agra|Delhi|Jaipur
+ताज महल किस शहर में है?|आगरा|दिल्ली|जयपुर
+ایفل ٹاور کہاں ہے؟|پیرس|لندن|روم
+Where is the Eiffel Tower?|Paris|London|Rome
+एफ़िल टावर कहाँ है?|पेरिस|लंदन|रोम
+دیوارِ عظیم کس ملک میں ہے؟|چین|جاپان|منگولیا
+The Great Wall is mainly in?|China|Japan|Mongolia
+महान दीवार किस देश में है?|चीन|जापान|मंगोलिया
+سب سے بڑا گرم صحرا؟|صحارا|تھر|گوبی
+Largest hot desert?|Sahara|Thar|Gobi
+सबसे बड़ा गर्म रेगिस्तान?|सहारा|थार|गोबी
+لندن کس دریا پر ہے؟|ٹیمز|نیل|سین
+London stands on which river?|Thames|Nile|Seine
+लंदन किस नदी पर है?|टेम्स|नील|सीन
+کینیڈا کا دارالحکومت؟|اوٹاوا|ٹورنٹو|وینکوور
+Capital of Canada?|Ottawa|Toronto|Vancouver
+कनाडा की राजधानी?|ओटावा|टोरंटो|वैंकूवर
+برازیل کس براعظم میں ہے؟|جنوبی امریکہ|افریقہ|یورپ
+Brazil is in which continent?|South America|Africa|Europe
+ब्राज़ील किस महाद्वीप में है?|दक्षिण अमेरिका|अफ़्रीका|यूरोप
+سعودی عرب کا دارالحکومت؟|ریاض|جدہ|مکہ
+Capital of Saudi Arabia?|Riyadh|Jeddah|Makkah
+सऊदी अरब की राजधानी?|रियाद|जेद्दा|मक्का
+دنیا میں براعظم عموماً کتنے مانے جاتے ہیں؟|7|5|9
+How many continents are usually counted?|7|5|9
+आम तौर पर कितने महाद्वीप माने जाते हैं?|7|5|9
+ایران کا دارالحکومت؟|تہران|مشہد|اصفہان
+Capital of Iran?|Tehran|Mashhad|Isfahan
+ईरान की राजधानी?|तेहरान|मशहद|इस्फ़हान
+#islam
+اسلام کے ارکان کتنے ہیں؟|5|4|7
+How many pillars does Islam have?|5|4|7
+इस्लाम के कितने स्तंभ हैं?|5|4|7
+دن میں کتنی فرض نمازیں ہیں؟|5|3|6
+How many obligatory daily prayers are there?|5|3|6
+दिन में कितनी फ़र्ज़ नमाज़ें हैं?|5|3|6
+روزے کس مہینے میں فرض ہیں؟|رمضان|شعبان|محرم
+In which month is fasting obligatory?|Ramadan|Shaban|Muharram
+रोज़े किस महीने में फ़र्ज़ हैं?|रमज़ान|शाबान|मुहर्रम
+قرآن مجید میں کتنی سورتیں ہیں؟|114|110|120
+How many surahs are in the Quran?|114|110|120
+क़ुरआन में कितनी सूरतें हैं?|114|110|120
+قرآن مجید میں کتنے پارے ہیں؟|30|20|40
+How many paras (juz) are in the Quran?|30|20|40
+क़ुरआन में कितने पारे हैं?|30|20|40
+قرآن کی پہلی سورت؟|الفاتحہ|البقرہ|الناس
+First surah of the Quran?|Al-Fatiha|Al-Baqarah|An-Nas
+क़ुरआन की पहली सूरत?|अल-फ़ातिहा|अल-बक़रा|अन-नास
+قرآن کی سب سے لمبی سورت؟|البقرہ|یٰسین|الرحمٰن
+Longest surah of the Quran?|Al-Baqarah|Yasin|Ar-Rahman
+क़ुरआन की सबसे लंबी सूरत?|अल-बक़रा|यासीन|अर-रहमान
+قرآن کی سب سے چھوٹی سورت؟|الکوثر|الاخلاص|الفلق
+Shortest surah of the Quran?|Al-Kawthar|Al-Ikhlas|Al-Falaq
+क़ुरआन की सबसे छोटी सूरत?|अल-कौसर|अल-इख़लास|अल-फ़लक़
+پہلی وحی کہاں نازل ہوئی؟|غارِ حرا|غارِ ثور|مسجدِ نبوی
+Where was the first revelation received?|Cave of Hira|Cave of Thawr|Prophet's Mosque
+पहली वही कहाँ उतरी?|ग़ारे हिरा|ग़ारे सौर|मस्जिदे नबवी
+وحی لانے والے فرشتے؟|حضرت جبرائیلؑ|حضرت میکائیلؑ|حضرت اسرافیلؑ
+Which angel brought revelation?|Jibril|Mikail|Israfil
+वही लाने वाले फ़रिश्ते?|जिब्राईल|मीकाईल|इस्राफ़ील
+نبی کریم ﷺ کی ولادت کس شہر میں ہوئی؟|مکہ|مدینہ|طائف
+In which city was Prophet Muhammad (peace be upon him) born?|Makkah|Madinah|Taif
+पैग़म्बर मुहम्मद (स) किस शहर में पैदा हुए?|मक्का|मदीना|ताइफ़
+ہجرت کس شہر کی طرف ہوئی؟|مدینہ|طائف|یروشلم
+The Hijrah was to which city?|Madinah|Taif|Jerusalem
+हिजरत किस शहर की ओर हुई?|मदीना|ताइफ़|यरूशलम
+پہلے خلیفہ؟|حضرت ابوبکرؓ|حضرت عمرؓ|حضرت علیؓ
+Who was the first Caliph?|Abu Bakr|Umar|Ali
+पहले ख़लीफ़ा?|अबू बक्र|उमर|अली
+اسلام کے پہلے مؤذن؟|حضرت بلالؓ|حضرت زیدؓ|حضرت انسؓ
+Who was the first muezzin?|Bilal|Zayd|Anas
+पहले मुअज़्ज़िन?|बिलाल|ज़ैद|अनस
+مسلمانوں کا قبلہ؟|خانہ کعبہ|مسجدِ نبوی|کوہِ طور
+What is the Qibla?|The Kaaba|Prophet's Mosque|Mount Sinai
+मुसलमानों का क़िबला?|काबा|मस्जिदे नबवी|तूर पर्वत
+حج کس مہینے میں ہوتا ہے؟|ذوالحجہ|رجب|صفر
+In which month is Hajj performed?|Dhul Hijjah|Rajab|Safar
+हज किस महीने में होता है?|ज़िलहिज्जा|रजब|सफ़र
+اسلامی سال کا پہلا مہینہ؟|محرم|رمضان|شوال
+First month of the Islamic year?|Muharram|Ramadan|Shawwal
+इस्लामी साल का पहला महीना?|मुहर्रम|रमज़ान|शव्वाल
+عید الفطر کس مہینے کی پہلی تاریخ کو؟|شوال|ذوالحجہ|محرم
+Eid al-Fitr is on the first day of which month?|Shawwal|Dhul Hijjah|Muharram
+ईदुल फ़ित्र किस महीने की पहली तारीख़ को?|शव्वाल|ज़िलहिज्जा|मुहर्रम
+فجر کی کتنی فرض رکعتیں ہیں؟|2|3|4
+Obligatory rakats in Fajr?|2|3|4
+फ़ज्र में कितनी फ़र्ज़ रकअत हैं?|2|3|4
+مغرب کی کتنی فرض رکعتیں ہیں؟|3|2|4
+Obligatory rakats in Maghrib?|3|2|4
+मग़रिब में कितनी फ़र्ज़ रकअत हैं?|3|2|4
+#sports
+کرکٹ ٹیم میں کتنے کھلاڑی کھیلتے ہیں؟|11|9|12
+Players in a cricket team on the field?|11|9|12
+क्रिकेट टीम में कितने खिलाड़ी खेलते हैं?|11|9|12
+ایک اوور میں کتنی قانونی گیندیں؟|6|5|8
+Legal balls in an over?|6|5|8
+एक ओवर में कितनी वैध गेंदें?|6|5|8
+فٹ بال ٹیم میں کتنے کھلاڑی؟|11|7|15
+Players per football team on the pitch?|11|7|15
+फ़ुटबॉल टीम में कितने खिलाड़ी?|11|7|15
+ہاکی ٹیم میں میدان میں کتنے کھلاڑی؟|11|9|13
+Field hockey players per side on the pitch?|11|9|13
+हॉकी टीम में मैदान पर कितने खिलाड़ी?|11|9|13
+کبڈی میں حملہ آور کیا دہراتا ہے؟|کبڈی|گول|شاٹ
+What does a kabaddi raider chant?|Kabaddi|Goal|Shot
+कबड्डी में रेडर क्या बोलता है?|कबड्डी|गोल|शॉट
+اولمپکس عام طور پر کتنے سال بعد؟|4|2|5
+The Summer Olympics are usually held every how many years?|4|2|5
+ग्रीष्म ओलंपिक कितने साल में होते हैं?|4|2|5
+اولمپک نشان میں کتنے حلقے؟|5|4|6
+Rings in the Olympic symbol?|5|4|6
+ओलंपिक चिह्न में कितने छल्ले?|5|4|6
+نابینا کرکٹ کی گیند کی خاص بات؟|آواز دیتی ہے|چمکتی ہے|خوشبو دیتی ہے
+What is special about a blind cricket ball?|It makes a sound|It glows|It smells
+ब्लाइंड क्रिकेट की गेंद की ख़ासियत?|आवाज़ करती है|चमकती है|ख़ुशबू देती है
+نابینا کھلاڑیوں کا مشہور گھنٹی والی گیند کا کھیل؟|گول بال|گالف|پولو
+Which sport for blind athletes uses a ball with bells?|Goalball|Golf|Polo
+घंटी वाली गेंद का नेत्रहीन खेल?|गोलबॉल|गोल्फ़|पोलो
+شطرنج میں کون سا مہرہ ترچھا چلتا ہے؟|فیلہ (بشپ)|رخ|بادشاہ
+Which chess piece moves only diagonally?|Bishop|Rook|King
+शतरंज में केवल तिरछा चलने वाला मोहरा?|ऊँट (बिशप)|हाथी (रूक)|राजा
+شطرنج کی بساط میں کتنے خانے؟|64|32|100
+Squares on a chessboard?|64|32|100
+शतरंज की बिसात में कितने खाने?|64|32|100
+ٹینس کا مشہور گھاس والا ٹورنامنٹ؟|ومبلڈن|فرنچ اوپن|یو ایس اوپن
+Famous grass-court tennis tournament?|Wimbledon|French Open|US Open
+घास पर खेला जाने वाला प्रसिद्ध टेनिस टूर्नामेंट?|विंबलडन|फ़्रेंच ओपन|यूएस ओपन
+باسکٹ بال ٹیم میں کورٹ پر کھلاڑی؟|5|6|7
+Basketball players per side on court?|5|6|7
+बास्केटबॉल में एक टीम के कितने खिलाड़ी कोर्ट पर?|5|6|7
+والی بال ٹیم میں کورٹ پر کھلاڑی؟|6|5|8
+Volleyball players per side on court?|6|5|8
+वॉलीबॉल में कोर्ट पर कितने खिलाड़ी?|6|5|8
+کرکٹ پچ کی لمبائی؟|22 گز|18 گز|30 گز
+Length of a cricket pitch?|22 yards|18 yards|30 yards
+क्रिकेट पिच की लंबाई?|22 गज़|18 गज़|30 गज़
+سکواش کے مشہور پاکستانی کھلاڑی؟|جہانگیر خان|عمران خان|شہباز احمد
+Famous Pakistani squash champion?|Jahangir Khan|Imran Khan|Shahbaz Ahmed
+प्रसिद्ध पाकिस्तानी स्क्वैश चैंपियन?|जहाँगीर ख़ान|इमरान ख़ान|शहबाज़ अहमद
+پہلی ہی گیند پر آؤٹ ہونے کو کیا کہتے ہیں؟|گولڈن ڈک|ہیٹ ٹرک|سنچری
+Out on the very first ball faced is called?|Golden duck|Hat-trick|Century
+पहली ही गेंद पर आउट होने को क्या कहते हैं?|गोल्डन डक|हैट-ट्रिक|शतक
+لگاتار تین گیندوں پر تین وکٹیں؟|ہیٹ ٹرک|میڈن|ففٹی
+Three wickets in three balls?|Hat-trick|Maiden|Fifty
+लगातार तीन गेंदों पर तीन विकेट?|हैट-ट्रिक|मेडन|अर्धशतक
+فٹ بال کا ورلڈ کپ کتنے سال بعد؟|4|2|3
+The football World Cup is held every how many years?|4|2|3
+फ़ुटबॉल विश्व कप कितने साल में होता है?|4|2|3
+میراتھن تقریباً کتنے کلومیٹر؟|42|21|10
+A marathon is about how many kilometres?|42|21|10
+मैराथन लगभग कितने किलोमीटर की?|42|21|10
+#science
+پانی کا کیمیائی فارمولا؟|H2O|CO2|O2
+Chemical formula of water?|H2O|CO2|O2
+पानी का रासायनिक सूत्र?|H2O|CO2|O2
+پودے کون سی گیس جذب کرتے ہیں؟|کاربن ڈائی آکسائیڈ|آکسیجن|ہیلیم
+Which gas do plants absorb to make food?|Carbon dioxide|Oxygen|Helium
+पौधे भोजन बनाने के लिए कौन सी गैस लेते हैं?|कार्बन डाइऑक्साइड|ऑक्सीजन|हीलियम
+سانس میں ہمیں کس گیس کی ضرورت ہے؟|آکسیجن|نائٹروجن|ہائیڈروجن
+Which gas do we need to breathe?|Oxygen|Nitrogen|Hydrogen
+साँस के लिए कौन सी गैस चाहिए?|ऑक्सीजन|नाइट्रोजन|हाइड्रोजन
+ہوا میں سب سے زیادہ گیس؟|نائٹروجن|آکسیجن|کاربن ڈائی آکسائیڈ
+Most abundant gas in air?|Nitrogen|Oxygen|Carbon dioxide
+हवा में सबसे अधिक गैस?|नाइट्रोजन|ऑक्सीजन|कार्बन डाइऑक्साइड
+سطحِ سمندر پر پانی کتنے درجے پر ابلتا ہے؟|100|50|200
+Water boils at sea level at how many °C?|100|50|200
+समुद्र तल पर पानी कितने °C पर उबलता है?|100|50|200
+پانی کتنے درجے پر جمتا ہے؟|0|10|32
+Water freezes at how many °C?|0|10|32
+पानी कितने °C पर जमता है?|0|10|32
+زمین چیزوں کو کس قوت سے کھینچتی ہے؟|کششِ ثقل|رگڑ|مقناطیسیت
+What force pulls things toward Earth?|Gravity|Friction|Magnetism
+पृथ्वी चीज़ों को किस बल से खींचती है?|गुरुत्वाकर्षण|घर्षण|चुंबकत्व
+آواز کہاں سفر نہیں کر سکتی؟|خلا (ویکیوم)|پانی|لوہا
+Sound cannot travel through?|A vacuum|Water|Iron
+ध्वनि किसमें नहीं चल सकती?|निर्वात|पानी|लोहा
+سب سے تیز کیا ہے؟|روشنی|آواز|ہوائی جہاز
+Which is fastest?|Light|Sound|An aeroplane
+सबसे तेज़ क्या है?|प्रकाश|ध्वनि|हवाई जहाज़
+سونے کی کیمیائی علامت؟|Au|Ag|Fe
+Chemical symbol for gold?|Au|Ag|Fe
+सोने का रासायनिक प्रतीक?|Au|Ag|Fe
+لوہے کی کیمیائی علامت؟|Fe|Cu|Au
+Chemical symbol for iron?|Fe|Cu|Au
+लोहे का रासायनिक प्रतीक?|Fe|Cu|Au
+کھانے کے نمک کا کیمیائی نام؟|سوڈیم کلورائیڈ|کیلشیم کاربونیٹ|گلوکوز
+Chemical name of table salt?|Sodium chloride|Calcium carbonate|Glucose
+खाने के नमक का रासायनिक नाम?|सोडियम क्लोराइड|कैल्शियम कार्बोनेट|ग्लूकोज़
+برف پگھل کر کیا بنتی ہے؟|پانی|بھاپ|دھواں
+Melting ice becomes?|Water|Steam|Smoke
+बर्फ़ पिघलकर क्या बनती है?|पानी|भाप|धुआँ
+مقناطیس کس کو کھینچتا ہے؟|لوہا|لکڑی|شیشہ
+A magnet attracts?|Iron|Wood|Glass
+चुंबक किसे खींचता है?|लोहा|लकड़ी|काँच
+قدرتی طور پر سب سے سخت مادہ (عام معلومات)؟|ہیرا|سونا|تانبا
+Which natural material is famous as the hardest?|Diamond|Gold|Copper
+सबसे कठोर प्राकृतिक पदार्थ?|हीरा|सोना|ताँबा
+پودے اپنی خوراک کس عمل سے بناتے ہیں؟|فوٹو سنتھیسس|ہاضمہ|تبخیر
+How do plants make food?|Photosynthesis|Digestion|Evaporation
+पौधे भोजन किस क्रिया से बनाते हैं?|प्रकाश संश्लेषण|पाचन|वाष्पीकरण
+مائع کا بھاپ بننا کہلاتا ہے؟|تبخیر|انجماد|پگھلنا
+Liquid turning into vapour is called?|Evaporation|Freezing|Melting
+द्रव का भाप बनना क्या कहलाता है?|वाष्पीकरण|जमना|पिघलना
+کششِ ثقل کے قوانین سے مشہور سائنسدان؟|نیوٹن|ڈارون|پاسچر
+Scientist famous for the law of gravitation?|Newton|Darwin|Pasteur
+गुरुत्वाकर्षण के नियम के लिए प्रसिद्ध?|न्यूटन|डार्विन|पाश्चर
+زلزلہ ناپنے کا آلہ؟|سیسموگراف|تھرمامیٹر|بیرومیٹر
+What records earthquakes?|Seismograph|Thermometer|Barometer
+भूकंप मापने का यंत्र?|सीस्मोग्राफ़|थर्मामीटर|बैरोमीटर
+ہوا کا دباؤ ناپنے کا آلہ؟|بیرومیٹر|کمپاس|اسٹیتھوسکوپ
+What measures air pressure?|Barometer|Compass|Stethoscope
+हवा का दाब मापने का यंत्र?|बैरोमीटर|कम्पास|स्टेथोस्कोप
+`;
+const KEYS="title cats mission question coins stars back daily rewards invite channels help settings language correct wrong next hint nocoins done first space body pak animals tech world math pattern sound play low mid high snd vib big on off copied nextnum how islam sports science lockedcat dailydone".split(" ");
+const L={};
+UI_RAW.trim().split("\n").forEach(line=>{const [code,name,dir,...s]=line.split("|");L[code]={name,dir};KEYS.forEach((k,i)=>L[code][k]=s[i])});
+const QS={};let cat;
+const rows=Q_RAW.trim().split("\n");
+for(let i=0;i<rows.length;){
+  if(rows[i][0]==="#"){cat=rows[i++].slice(1);QS[cat]=[];continue}
+  const [ur,en,hi]=rows.slice(i,i+=3).map(r=>r.split("|"));QS[cat].push({ur,en,hi});
+}
+const SIZE=20;
+const KN=["space","body","pak","animals","tech","world","islam","sports","science"];
+const GEN={math:5,pattern:5,sound:3};
+const CATORDER=[...KN,"math","pattern","sound"];
+const ICON={space:"🪐",body:"🫀",pak:"🇵🇰",animals:"🐘",tech:"💡",world:"🌍",islam:"🕌",sports:"🏏",science:"🔬",math:"➗",pattern:"🔢",sound:"🎵"};
+const nM=c=>GEN[c]||Math.max(1,Math.floor((QS[c].length-SIZE)/SIZE));
+let save={lang:"en",coins:50,stars:{},pos:{},ord:{},dp:{},dq:null,streak:0,daily:"",snd:true,vib:true,big:false};
+try{Object.assign(save,JSON.parse(localStorage.getItem("ilm3")||"{}"))}catch(e){}
+const store=()=>{try{localStorage.setItem("ilm3",JSON.stringify(save))}catch(e){}};
+const catDone=c=>Array.from({length:nM(c)},(_,m)=>save.stars[c+m]).every(Boolean);
+const catOpen=c=>{const i=CATORDER.indexOf(c);return i===0||catDone(CATORDER[i-1])};
+const app=document.getElementById("app"),live=document.getElementById("live");
+let back=null,timers=[];
+const t=k=>L[save.lang][k];
+const rnd=n=>Math.random()*n|0;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const clearT=()=>{timers.forEach(clearTimeout);timers=[]};
+const say=m=>{live.textContent="";timers.push(setTimeout(()=>live.textContent=m,100),setTimeout(()=>live.textContent="",4000))};
+function el(tag,text,parent,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;(parent||app).appendChild(e);return e}
+function btn(text,fn,o={}){
+  const b=el("button",null,o.parent,o.cls);
+  if(o.icon)el("i",o.icon,b,"ic").setAttribute("aria-hidden","true");
+  const s=el("span",text,b);if(o.sub)el("small",o.sub,s);
+  if(o.bar!=null)el("i",null,el("span",null,b,"bar"),null).style.width=o.bar+"%";
+  if(o.locked)b.setAttribute("aria-disabled","true");
+  if(o.label)b.setAttribute("aria-label",o.label);
+  b.onclick=e=>{if(o.icon||o.cls==="back")sfx(o.locked?"lock":"tap");fn(e)};
+  return b;
+}
+function screen(title,goBack){
+  clearT();app.textContent="";live.textContent="";back=goBack||null;
+  document.documentElement.lang=save.lang;document.documentElement.dir=L[save.lang].dir;
+  document.body.className=save.big?"big":"";
+  const h=el("h1",title,el("header"));h.tabIndex=-1;h.focus();
+  if(back)btn(t("back"),back,{cls:"back"});
+}
+window.goBack=()=>{if(back){back();return true}return false};
+
+/* ---------- sound effects (synthesised, no files needed) ---------- */
+let ctx=null,nbuf=null;
+function ac(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx}
+function voice(type,f,at,dur,vol,f2){
+  const c=ac(),o=c.createOscillator(),g=c.createGain(),t0=c.currentTime+at;
+  o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+dur+.05);
+}
+function bell(f,at,dur,vol){[[1,1,1],[2.01,.4,.6],[3.97,.18,.35]].forEach(([m,g,d])=>voice("sine",f*m,at,dur*d,vol*g))}
+function puff(at,dur,vol,freq){
+  const c=ac();
+  if(!nbuf){nbuf=c.createBuffer(1,c.sampleRate*.3,c.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t0=c.currentTime+at;
+  s.buffer=nbuf;f.type="bandpass";f.frequency.value=freq;g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  s.connect(f);f.connect(g);g.connect(c.destination);s.start(t0);s.stop(t0+dur);
+}
+const SFX={
+  tap:()=>{puff(0,.04,.25,2500);voice("sine",880,0,.06,.15,600)},
+  lock:()=>{voice("triangle",300,0,.12,.25,220);voice("triangle",220,.1,.14,.2,160)},
+  ok:()=>{bell(784,0,.5,.22);bell(1175,.1,.6,.2);bell(1568,.2,.7,.15)},
+  no:()=>{voice("triangle",196,0,.3,.3,130);voice("sawtooth",98,0,.3,.1,70);puff(0,.1,.15,300)},
+  hint:()=>[880,1109,1319].forEach((f,i)=>bell(f,i*.08,.35,.15)),
+  win:()=>{[523,659,784,1047].forEach((f,i)=>bell(f,i*.13,.7,.22));[523,659,784,1047].forEach(f=>bell(f,.6,1.2,.14))}
+};
+const sfx=n=>{if(!save.snd)return;try{SFX[n]()}catch(e){}};
+const tone=(f,at,d)=>{if(!save.snd)return;try{voice("sine",f,at,d,.3);voice("triangle",f*2,at,d*.6,.08)}catch(e){}};
+const buzz=p=>{if(save.vib&&navigator.vibrate)navigator.vibrate(p)};
+
+/* ---------- questions (never repeat: fixed shuffled order per category) ---------- */
+function ord(c){
+  const n=QS[c].length;let o=(save.ord[c]||[]).filter(i=>i<n);
+  if(o.length!==n){const have=new Set(o);o=o.concat(shuffle([...Array(n).keys()].filter(i=>!have.has(i))));save.ord[c]=o;store()}
+  return o;
+}
+function know(c,idx){const q=QS[c][idx],lang=q[save.lang]?save.lang:"en",[text,...opts]=q[lang];return{text,opts,lang}}
+function numberOpts(ans){const s=new Set([ans]);while(s.size<4){const v=ans+rnd(11)-5;if(v>=0)s.add(v)}return [...s].map(String)}
+function make(c,m,i){
+  if(c==="math"){
+    const max=10*(m+1),kind=m<2?rnd(2):rnd(m<4?3:4);let a=rnd(max)+1,b=rnd(max)+1,text,ans;
+    if(kind===0){text=`${a} + ${b} = ?`;ans=a+b}
+    else if(kind===1){if(b>a)[a,b]=[b,a];text=`${a} − ${b} = ?`;ans=a-b}
+    else{a=rnd(11)+2;b=rnd(4*(m-1))+2;if(kind===2){text=`${a} × ${b} = ?`;ans=a*b}else{text=`${a*b} ÷ ${a} = ?`;ans=b}}
+    return {text,opts:numberOpts(ans),lang:save.lang};
+  }
+  if(c==="pattern"){
+    const a=rnd(9)+1,d=rnd(3+m*2)+2,type=rnd(m<2?1:m<4?2:3);let s;
+    if(type===0)s=[0,1,2,3,4].map(k=>a+k*d);
+    else if(type===1)s=[0,1,2,3,4].map(k=>a*2**k);
+    else s=[0,1,2,3,4].map(k=>(a+k)**2);
+    return {text:`${t("nextnum")} ${s.slice(0,4).join(", ")}`,opts:numberOpts(s[4]),lang:save.lang};
+  }
+  if(c==="sound")return {seq:Array.from({length:Math.min(3+m+(i/7|0),8)},()=>rnd(3))};
+  return know(c,ord(c)[m*SIZE+i]);
+}
+/* ---------- play ---------- */
+function ask(q,state,solved,goBack,title){
+  screen(title,goBack);
+  const p=el("progress");p.max=state.total;p.value=state.i;p.setAttribute("aria-hidden","true");
+  el("div",`${t("question")} ${state.i+1} / ${state.total}`);
+  let tries=0,hinted=false;
+  const right=()=>{
+    sfx("ok");buzz(60);
+    const clean=!tries&&!hinted;
+    screen(`✅ ${t("correct")}`,goBack);
+    if(q.opts){const d=el("div",q.opts[0],null,"q");d.lang=q.lang}
+    btn(t("next"),()=>solved(clean),{cls:"primary"});
+  };
+  const wrong=()=>{tries++;sfx("no");buzz([50,50,50]);say(t("wrong"))};
+  const hint=fn=>{const h=btn(t("hint"),()=>{
+    if(save.coins<10)return say(t("nocoins"));save.coins-=10;hinted=true;store();sfx("hint");h.disabled=true;fn()},{icon:"🔎"})};
+  if(q.seq){
+    let k=0;const F=[262,440,784],N=[t("low"),t("mid"),t("high")];
+    btn(`${t("play")} (${q.seq.length})`,()=>{k=0;q.seq.forEach((s,i)=>tone(F[s],i*.8,.5))},{cls:"primary"});
+    N.forEach((n,i)=>btn(n,()=>{tone(F[i],0,.3);if(i!==q.seq[k]){k=0;return wrong()}if(++k===q.seq.length)right()}));
+    hint(()=>say(q.seq.map(s=>N[s]).join(", ")));
+  }else{
+    const d=el("div",q.text,null,"q");d.lang=q.lang;d.dir="auto";
+    const bs=shuffle(q.opts).map(x=>{const b=btn(x,()=>x===q.opts[0]?right():wrong());b.lang=q.lang;b.dir="auto";return b});
+    hint(()=>{const b=bs.find(b=>b.textContent!==q.opts[0]);b.disabled=true;say(`✖ ${b.textContent}`)});
+  }
+}
+function mission(c,m){
+  const id=c+m,s=save.pos[id]||{i:0,first:0},seen=new Set();
+  const step=()=>{
+    if(s.i>=SIZE){
+      const stars=s.first>=18?3:s.first>=14?2:1,old=save.stars[id]||0,gain=Math.max(0,stars-old)*20;
+      save.stars[id]=Math.max(old,stars);save.coins+=gain;delete save.pos[id];store();
+      screen(`🏆 ${t("done")}`,()=>category(c));sfx("win");
+      el("div",`${t("first")}: ${s.first} / ${SIZE}. ${t("stars")}: ${stars}. ${t("coins")}: +${gain}`,null,"q");
+      btn(t("next"),()=>category(c),{cls:"primary"});return;
+    }
+    let q;for(let k=0;k<15;k++){q=make(c,m,s.i);if(!q.text||!seen.has(q.text))break}
+    if(q.text)seen.add(q.text);
+    ask(q,{i:s.i,total:SIZE},clean=>{s.i++;if(clean){s.first++;save.coins++}save.pos[id]=s;store();step()},()=>category(c),t(c));
+  };
+  step();
+}
+/* once a day, five questions taken from the reserve at the end of each category's order */
+function dailyPick(){
+  return shuffle(KN).slice(0,5).map(c=>{
+    const o=ord(c),res=o.length-nM(c)*SIZE;let idx;
+    if(res>0){const k=(save.dp[c]||0)%res;save.dp[c]=(save.dp[c]||0)+1;idx=o[o.length-1-k]}else idx=o[rnd(o.length)];
+    return {c,idx};
+  });
+}
+function daily(){
+  const day=new Date().toDateString();
+  if(save.daily===day){screen(t("daily"),home);el("div",t("dailydone"),null,"q");el("div",`🔥 ${save.streak}`,null,"q");return}
+  if(!save.dq||save.dq.day!==day){save.dq={day,items:dailyPick(),i:0};store()}
+  const d=save.dq;
+  const step=()=>{
+    if(d.i<d.items.length){const it=d.items[d.i];return ask(know(it.c,it.idx),{i:d.i,total:d.items.length},()=>{d.i++;store();step()},home,t("daily"))}
+    save.streak=save.daily===new Date(Date.now()-864e5).toDateString()?save.streak+1:1;save.daily=day;save.coins+=30;save.dq=null;store();
+    screen(`🏆 ${t("done")}`,home);sfx("win");el("div",`${t("coins")}: +30. 🔥 ${save.streak}`,null,"q");
+  };
+  step();
+}
+/* ---------- menus ---------- */
+const totalStars=()=>Object.values(save.stars).reduce((a,b)=>a+b,0);
+function home(){
+  screen(t("title"));
+  const st=el("div",null,null,"stats");
+  [["🪙",save.coins,t("coins")],["⭐",totalStars(),t("stars")],["🔥",save.streak,t("daily")]].forEach(([i,n,l])=>{
+    const d=el("div",null,st);el("span",i,d).setAttribute("aria-hidden","true");el("b",String(n),d);el("small",l,d)});
+  const done=save.daily===new Date().toDateString();
+  btn(t("daily"),daily,{cls:"primary",icon:done?"✅":"📅"});
+  el("h2",t("cats"));
+  const g=el("div",null,null,"grid");
+  CATORDER.forEach(c=>{
+    const n=nM(c),d=Array.from({length:n},(_,m)=>save.stars[c+m]).filter(Boolean).length,open=catOpen(c);
+    btn(t(c),()=>open?category(c):say(t("lockedcat")),{parent:g,cls:"cat"+(open?"":" locked"),icon:open?ICON[c]:"🔒",sub:`${t("mission")} ${d}/${n}`,bar:Math.round(d/n*100),locked:!open,label:open?null:`${t(c)}. ${t("lockedcat")}`});
+  });
+  el("h2","…");
+  [["rewards","🏅",rewards],["invite","🤝",invite],["channels","📺",channels],["help","❓",help],["settings","⚙️",settings]].forEach(([k,icon,fn])=>btn(t(k),fn,{icon}));
+}
+function category(c){
+  if(!catOpen(c))return home();
+  screen(t(c),home);
+  for(let m=0;m<nM(c);m++){
+    const s=save.stars[c+m],p=save.pos[c+m],open=m===0||save.stars[c+(m-1)];
+    const b=btn(`${t("mission")} ${m+1}`,()=>mission(c,m),{icon:open?"▶️":"🔒",sub:`${p?p.i:s?SIZE:0} / ${SIZE} ${s?"⭐".repeat(s):""}`});
+    b.disabled=!open;
+  }
+}
+function rewards(){
+  screen(t("rewards"),home);
+  const m=Object.keys(save.stars).length,total=CATORDER.reduce((a,c)=>a+nM(c),0);
+  el("div",`🔥 ${save.streak}`,null,"q");
+  [["🥉",1],["🥈",5],["🥇",15],["👑",total]].forEach(([i,n])=>el("div",`${i} ${t("mission")}: ${Math.min(m,n)} / ${n} ${m>=n?"✅":""}`,null,"q"));
+}
+function invite(){
+  screen(t("invite"),home);const text=`${t("title")}: ${LINK}`;
+  el("div",text,null,"q");
+  btn(t("invite"),async()=>{
+    if(window.Android)return Android.share(text);
+    try{await navigator.share({text})}catch(e){try{await navigator.clipboard.writeText(text);say(t("copied"))}catch(e2){}}
+  },{cls:"primary"});
+}
+function channels(){
+  screen(t("channels"),home);
+  CHANNELS.forEach(c=>btn(c.name,()=>window.Android?Android.openUrl(c.url):window.open(c.url,"_blank","noopener"),{icon:"▶️"}));
+}
+function help(){screen(t("help"),home);el("div",t("how"),null,"q")}
+function settings(){
+  screen(t("settings"),home);
+  const label=el("label",`🌐 ${t("language")}`),s=el("select",null,label);
+  Object.entries(L).forEach(([k,v])=>{const o=el("option",v.name,s);o.value=k;o.lang=k;o.selected=k===save.lang});
+  s.onchange=()=>{save.lang=s.value;store();settings()};
+  ["snd","vib","big"].forEach(k=>{
+    const b=btn("",()=>{save[k]=!save[k];store();paint();document.body.className=save.big?"big":""});
+    const paint=()=>{b.querySelector("span").textContent=`${t(k)}: ${t(save[k]?"on":"off")}`};paint();
+  });
+}
+home();
+</script>
+</body>
+</html>
