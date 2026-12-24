@@ -1993,7 +1993,7 @@ const CATORDER=[...KN,"math","pattern","sound"];
 const ICON={space:"🪐",body:"🫀",pak:"🇵🇰",animals:"🐘",tech:"💡",world:"🌍",islam:"🕌",sports:"🏏",science:"🔬",math:"➗",pattern:"🔢",sound:"🎵"};
 const RES=c=>QS[c].length>=40?10:0;
 const playN=c=>GEN[c]||QS[c].length-RES(c);
-const HINT=10,SKIP=15,UNLOCK=100,SHIELD=40;
+const HINT=10,SKIP=15,UNLOCK=100;
 let save={lang:"en",coins:50,unl:{},shield:0,cp:{},cd:{},cf:{},ord:{},dp:{},dq:null,streak:0,daily:"",snd:true,vib:true,big:false};
 try{Object.assign(save,JSON.parse(localStorage.getItem("ilm4")||"{}"))}catch(e){}
 const store=()=>{try{localStorage.setItem("ilm4",JSON.stringify(save))}catch(e){}};
@@ -2139,22 +2139,6 @@ function unlockScreen(c){
     if(save.coins<UNLOCK)return say(t("nocoins"));
     save.coins-=UNLOCK;save.unl[c]=1;store();sfx("win");play(c)},{cls:"primary",icon:"🔓"});
 }
-function shop(){
-  screen(t("shop"),()=>settings());
-  el("div",`🪙 ${t("coins")}: ${save.coins}`,null,"q");
-  el("div",t("shieldinfo"),null,"q qb");
-  btn(`${t("shield")} (${SHIELD} ${t("coins")})`,()=>{
-    if(save.coins<SHIELD)return say(t("nocoins"));
-    save.coins-=SHIELD;save.shield++;store();sfx("ok");shop()},{icon:"🛡️"});
-  el("div",`🛡️ ${t("shield")}: ${save.shield}`,null,"q");
-}
-function bumpStreak(){
-  const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),n.getDate()),last=save.daily?new Date(save.daily):null;
-  const gap=last&&!isNaN(last)?Math.round((today-new Date(last.getFullYear(),last.getMonth(),last.getDate()))/864e5):99;
-  if(gap===1)save.streak++;
-  else if(gap===2&&save.shield>0){save.shield--;save.streak++}
-  else save.streak=1;
-}
 function finish(c,n){
   const first=!save.cd[c];
   if(first){save.cd[c]=1;save.coins+=50;store()}
@@ -2172,13 +2156,13 @@ function dailyPick(){
 }
 function daily(){
   const day=new Date().toDateString();
-  if(save.daily===day){screen(t("daily"),null,"daily");el("div",t("dailydone"),null,"q qb");el("div",`🔥 ${save.streak}`,null,"q");return}
+  if(save.daily===day){screen(t("daily"),null,"daily");el("div",t("dailydone"),null,"q qb");return}
   if(!save.dq||save.dq.day!==day){save.dq={day,items:dailyPick(),i:0};store()}
   const d=save.dq;
   const step=()=>{
     if(d.i<d.items.length){const it=d.items[d.i];return ask(know(it.c,it.idx),{i:d.i,total:d.items.length},()=>{d.i++;store();step()},home,t("daily"))}
-    bumpStreak();save.daily=day;save.coins+=30;save.dq=null;store();
-    screen(`🏆 ${t("done")}`,null,"daily");sfx("win");el("div",`${t("coins")}: +30. 🔥 ${save.streak}`,null,"q qb");
+    save.daily=day;save.coins+=30;save.dq=null;store();
+    screen(`🏆 ${t("done")}`,null,"daily");sfx("win");el("div",`${t("coins")}: +30`,null,"q qb");
   };
   step();
 }
@@ -2186,7 +2170,7 @@ function daily(){
 function home(){
   screen(t("title"),null,"home");
   const st=el("div",null,null,"chips");
-  [["🪙",save.coins,t("coins")],["✅",Object.keys(save.cd).length,t("cats")],["🔥",save.streak,t("daily")]].forEach(([i,n,l])=>{
+  [["🪙",save.coins,t("coins")],["✅",Object.keys(save.cd).length,t("cats")]].forEach(([i,n,l])=>{
     const d=el("div",null,st);el("b",`${i} ${n}`,d);el("small",l,d)});
   btn(t("daily"),daily,{icon:"📅",cls:"row"});
   CATORDER.forEach(c=>{
@@ -2209,7 +2193,7 @@ function about(){
 function help(){screen(t("help"),()=>settings());el("div",t("how"),null,"q")}
 function settings(){
   screen(t("settings"),null,"settings");
-  [["shop","🛍️",shop],["channels","📺",channels],["help","❓",help],["about","ℹ️",about]].forEach(([k,icon,fn])=>btn(t(k),fn,{icon,cls:"row"}));
+  [["channels","📺",channels],["help","❓",help],["about","ℹ️",about]].forEach(([k,icon,fn])=>btn(t(k),fn,{icon,cls:"row"}));
   const label=el("label",`🌐 ${t("language")}`),s=el("select",null,label);
   Object.entries(L).forEach(([k,v])=>{const o=el("option",v.name,s);o.value=k;o.lang=k;o.selected=k===save.lang});
   s.onchange=()=>{save.lang=s.value;store();settings()};
