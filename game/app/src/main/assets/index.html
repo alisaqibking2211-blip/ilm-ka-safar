@@ -734,14 +734,12 @@ function make(c,i){
     else s=[0,1,2,3,4].map(k=>(a+k)**2);
     return {text:`${t("nextnum")} ${s.slice(0,4).join(", ")}`,opts:numberOpts(s[4]),lang:save.lang};
   }
-  if(c==="sound")return {seq:Array.from({length:Math.min(3+(i/6|0),8)},()=>rnd(3))};
+  if(c==="sound")return {seq:Array.from({length:Math.min(2+(i/8|0),6)},()=>rnd(3))};
   return know(c,ord(c)[i]);
 }
 /* ---------- question screen ---------- */
 function ask(q,state,solved,goBack,title){
   screen(title,goBack);
-  const p=el("progress");p.max=state.total;p.value=state.i;p.setAttribute("aria-hidden","true");
-  el("div",`${t("question")} ${state.i+1} / ${state.total}`);
   let tries=0,hinted=false;
   const right=()=>{
     sfx("ok");buzz(60);
