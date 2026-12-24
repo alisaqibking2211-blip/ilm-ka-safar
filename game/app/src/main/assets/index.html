@@ -40,6 +40,13 @@ nav button{flex-direction:column;gap:0;margin:0;border:0;border-radius:0;justify
 nav button .ic{width:56px;height:30px;border-radius:15px;font-size:1.35em;background:transparent}
 nav button.on{color:var(--fg);font-weight:600}nav button.on .ic{background:var(--chip)}
 h1:focus{outline:none}
+html{overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{transition:transform .08s,filter .08s}
+button:active{transform:scale(.985);filter:brightness(.93)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#app>*{animation:in .2s ease-out both}
+@media (prefers-reduced-motion:reduce){#app>*{animation:none}button{transition:none}}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #live{position:fixed;bottom:76px;inset-inline:16px;text-align:center;pointer-events:none;z-index:9}
 #live:not(:empty){background:var(--fg);color:var(--bg);border-radius:12px;padding:10px}
@@ -51,7 +58,6 @@ h1:focus{outline:none}
 <div id="live" role="status" aria-live="polite"></div>
 <script>
 const CHANNELS=[{name:"YouTube: Bridge Tech",url:"https://youtube.com/@bridgetech-y3o"}];
-const LINK="https://play.google.com/store/apps/details?id=pk.ilmkasafar.game";
 const UI_RAW=`ur|اردو|rtl|علم کا سفر|کیٹگریز|مشن|سوال|سکے|ستارے|واپس|آج کا چیلنج|انعامات|دوستوں کو دعوت|ہمارے چینل|کھیلنے کا طریقہ|ترتیبات|زبان|درست|غلط، دوبارہ کوشش کریں|آگے|اشارہ (10 سکے)|سکے کافی نہیں|مشن مکمل|پہلی کوشش میں درست|دنیا اور خلا|انسانی جسم|پاکستان|جانور|ایجادات|دنیا کے ممالک|حساب|عددی نمونے|آواز کی یادداشت|آوازیں سنیں|نیچی آواز|درمیانی آواز|اونچی آواز|آواز|تھرتھراہٹ|بڑا متن|چالو|بند|پیغام کاپی ہو گیا|اگلا عدد کیا ہے؟|ہر سوال کا درست جواب چنیں۔ وقت کی کوئی پابندی نہیں۔|اسلامی معلومات|کھیل|سائنس|اس کیٹگری کو کھولنے کے لیے پچھلی کیٹگری کے سارے مشن مکمل کریں۔|آپ آج کا چیلنج مکمل کر چکے ہیں۔ نیا چیلنج کل ملے گا۔
 en|English|ltr|Journey of Knowledge|Categories|Mission|Question|Coins|Stars|Back|Daily challenge|Rewards|Invite friends|Our channels|How to play|Settings|Language|Correct|Wrong, try again|Next|Hint (10 coins)|Not enough coins|Mission complete|Right on first try|Space|Human body|Pakistan|Animals|Inventions|World|Maths|Number patterns|Sound memory|Play sounds|Low sound|Middle sound|High sound|Sound|Vibration|Large text|On|Off|Message copied|What is the next number?|Choose the right answer. There is no time limit.|Islamic knowledge|Sports|Science|Finish all missions of the previous category to unlock this one.|You have completed today's challenge. Come back tomorrow for a new one.
 hi|हिन्दी|ltr|ज्ञान की यात्रा|श्रेणियाँ|मिशन|प्रश्न|सिक्के|तारे|वापस|आज की चुनौती|इनाम|दोस्तों को बुलाएँ|हमारे चैनल|कैसे खेलें|सेटिंग्स|भाषा|सही|गलत, फिर कोशिश करें|आगे|संकेत (10 सिक्के)|सिक्के कम हैं|मिशन पूरा|पहली बार में सही|अंतरिक्ष|मानव शरीर|पाकिस्तान|जानवर|आविष्कार|दुनिया|गणित|संख्या पैटर्न|ध्वनि स्मृति|आवाज़ें सुनें|धीमा सुर|बीच का सुर|ऊँचा सुर|आवाज़|कंपन|बड़ा टेक्स्ट|चालू|बंद|संदेश कॉपी हो गया|अगली संख्या क्या है?|सही उत्तर चुनें। समय की कोई सीमा नहीं।|इस्लामी ज्ञान|खेल|विज्ञान|इसे खोलने के लिए पिछली श्रेणी के सभी मिशन पूरे करें।|आप आज की चुनौती पूरी कर चुके हैं। नई चुनौती कल मिलेगी।
@@ -659,7 +665,7 @@ function btn(text,fn,o={}){
 }
 function setNav(active){
   nav.textContent="";nav.hidden=!active;if(!active)return;
-  [["home","🏠","cats",()=>home()],["daily","📅","daily",()=>daily()],["rewards","🏅","rewards",()=>rewards()],["settings","⚙️","settings",()=>settings()]].forEach(([id,ic,k,fn])=>{
+  [["home","🏠","cats",()=>home()],["daily","📅","daily",()=>daily()],["settings","⚙️","settings",()=>settings()]].forEach(([id,ic,k,fn])=>{
     const b=el("button",null,nav,id===active?"on":"");el("i",ic,b,"ic").setAttribute("aria-hidden","true");el("span",t(k),b);
     if(id===active)b.setAttribute("aria-current","page");
     b.onclick=()=>{sfx("tap");fn()};
@@ -811,21 +817,6 @@ function home(){
       sub:done?"✅":`${t("question")} ${i}/${n}`,bar:Math.round(i/n*100),locked:!open,label:open?null:`${t(c)}. ${t("lockedcat")}`});
   });
 }
-function rewards(){
-  screen(t("rewards"),null,"rewards");
-  const d=Object.keys(save.cd).length;
-  el("div",`🪙 ${t("coins")}: ${save.coins}`,null,"q");
-  el("div",`🔥 ${save.streak}`,null,"q");
-  [["🥉",1],["🥈",5],["🥇",9],["👑",CATORDER.length]].forEach(([i,n])=>el("div",`${i} ${t("cats")}: ${Math.min(d,n)} / ${n} ${d>=n?"✅":""}`,null,"q"));
-}
-function invite(){
-  screen(t("invite"),()=>settings());const text=`${t("title")}: ${LINK}`;
-  el("div",text,null,"q");
-  btn(t("invite"),async()=>{
-    if(window.Android)return Android.share(text);
-    try{await navigator.share({text})}catch(e){try{await navigator.clipboard.writeText(text);say(t("copied"))}catch(e2){}}
-  },{cls:"primary"});
-}
 function channels(){
   screen(t("channels"),()=>settings());
   CHANNELS.forEach(c=>btn(c.name,()=>window.Android?Android.openUrl(c.url):window.open(c.url,"_blank","noopener"),{icon:"▶️",cls:"row"}));
@@ -833,7 +824,7 @@ function channels(){
 function help(){screen(t("help"),()=>settings());el("div",t("how"),null,"q")}
 function settings(){
   screen(t("settings"),null,"settings");
-  [["invite","🤝",invite],["channels","📺",channels],["help","❓",help]].forEach(([k,icon,fn])=>btn(t(k),fn,{icon,cls:"row"}));
+  [["channels","📺",channels],["help","❓",help]].forEach(([k,icon,fn])=>btn(t(k),fn,{icon,cls:"row"}));
   el("h2",t("settings"));
   const label=el("label",`🌐 ${t("language")}`),s=el("select",null,label);
   Object.entries(L).forEach(([k,v])=>{const o=el("option",v.name,s);o.value=k;o.lang=k;o.selected=k===save.lang});
