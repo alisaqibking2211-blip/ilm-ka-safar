@@ -10,12 +10,14 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1217;--fg:#eef2f4;--card:#151f27;--line:#25343f;--brand:#7fd0e6;--on:#05222b;--mut:#9fb2bd;--chip:#1c2e38}}
 :root[data-theme="dark"]{--bg:#0b1217;--fg:#eef2f4;--card:#151f27;--line:#25343f;--brand:#7fd0e6;--on:#05222b;--mut:#9fb2bd;--chip:#1c2e38}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,"Noto Naskh Arabic",sans-serif}
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,"Noto Naskh Arabic",sans-serif}
 body.big{font-size:23px}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;min-height:60px;padding:6px 12px;background:#0f5c6e;color:#fff;box-shadow:0 2px 6px #0003}
+header{z-index:5;display:flex;align-items:center;gap:6px;min-height:60px;padding:6px 12px;background:#0f5c6e;color:#fff;box-shadow:0 2px 6px #0003}
 header h1{margin:0;font-size:1.15em;font-weight:600;color:#fff;flex:1}
 header .iconbtn{width:48px;min-height:48px;margin:0;padding:0;justify-content:center;background:transparent;color:#fff;border:0;box-shadow:none;font-size:1.4em}
-main{max-width:640px;margin:auto;padding:12px 14px 96px}
+#top{flex:none}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px max(14px,calc((100% - 640px)/2)) 24px}
 button{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;margin:8px 0;padding:10px 16px;font:inherit;text-align:start;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:14px}
 button.primary{background:var(--brand);color:var(--on);justify-content:center;text-align:center;font-weight:600;border:0}
 button:disabled{opacity:.5}
@@ -34,7 +36,7 @@ h2{font-size:.85em;margin:18px 4px 4px;color:var(--mut);text-transform:uppercase
 .qb{border-inline-start:5px solid var(--gold)}
 progress{width:100%;height:6px;accent-color:var(--gold)}
 select{width:100%;min-height:52px;font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px}
-nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav{flex:none;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav[hidden]{display:none}
 nav button{flex-direction:column;gap:0;margin:0;border:0;border-radius:0;justify-content:center;text-align:center;font-size:.72em;min-height:62px;padding:6px 2px;background:transparent;color:var(--mut)}
 nav button .ic{width:56px;height:30px;border-radius:15px;font-size:1.35em;background:transparent}
@@ -44,7 +46,7 @@ html{overscroll-behavior:none}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button{transition:transform .08s,filter .08s}
 button:active{transform:scale(.985);filter:brightness(.93)}
-@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes in{from{opacity:0}to{opacity:1}}
 #app>*{animation:in .2s ease-out both}
 @media (prefers-reduced-motion:reduce){#app>*{animation:none}button{transition:none}}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -57,6 +59,7 @@ button:active{transform:scale(.985);filter:brightness(.93)}
 <nav id="nav" hidden></nav>
 <div id="live" role="status" aria-live="polite"></div>
 <script>
+const COMMUNITY={name:"WhatsApp: Bridge Tech Community",url:"https://chat.whatsapp.com/JhijAOPvJIj3T0qWKtgag"};
 const CHANNELS=[{name:"YouTube: Bridge Tech",url:"https://youtube.com/@bridgetech-y3o"}];
 const UI_RAW=`ur|اردو|rtl|علم کا سفر|کیٹگریز|مشن|سوال|سکے|ستارے|واپس|آج کا چیلنج|انعامات|دوستوں کو دعوت|ہمارے چینل|کھیلنے کا طریقہ|ترتیبات|زبان|درست|غلط، دوبارہ کوشش کریں|آگے|اشارہ (10 سکے)|سکے کافی نہیں|مشن مکمل|پہلی کوشش میں درست|دنیا اور خلا|انسانی جسم|پاکستان|جانور|ایجادات|دنیا کے ممالک|حساب|عددی نمونے|آواز کی یادداشت|آوازیں سنیں|نیچی آواز|درمیانی آواز|اونچی آواز|آواز|تھرتھراہٹ|بڑا متن|چالو|بند|پیغام کاپی ہو گیا|اگلا عدد کیا ہے؟|ہر سوال کا درست جواب چنیں۔ وقت کی کوئی پابندی نہیں۔|اسلامی معلومات|کھیل|سائنس|اس کیٹگری کو کھولنے کے لیے پچھلی کیٹگری مکمل کریں۔|آپ آج کا چیلنج مکمل کر چکے ہیں۔ نیا چیلنج کل ملے گا۔|سوال چھوڑیں|یہ کیٹگری کھولیں|سکوں کی دکان|سلسلہ بچانے والی ڈھال|اگر آپ ایک دن چیلنج نہ کر سکیں تو یہ ڈھال مسلسل دنوں کا سلسلہ ٹوٹنے سے بچاتی ہے۔ یہ خود استعمال ہو جاتی ہے۔|ہمارے بارے میں|علم کا سفر نابینا اور کم بینائی والے دوستوں کے لیے بنایا گیا ہے۔ یہ برج ٹیک کمیونٹی کی پیشکش ہے۔ ہمارے چینل پر آ کر ہمارا ساتھ دیں۔|ڈیولپر: ثاقب علی
 en|English|ltr|Journey of Knowledge|Categories|Mission|Question|Coins|Stars|Back|Daily challenge|Rewards|Invite friends|Our channels|How to play|Settings|Language|Correct|Wrong, try again|Next|Hint (10 coins)|Not enough coins|Mission complete|Right on first try|Space|Human body|Pakistan|Animals|Inventions|World|Maths|Number patterns|Sound memory|Play sounds|Low sound|Middle sound|High sound|Sound|Vibration|Large text|On|Off|Message copied|What is the next number?|Choose the right answer. There is no time limit.|Islamic knowledge|Sports|Science|Finish the previous category to unlock this one.|You have completed today's challenge. Come back tomorrow for a new one.|Skip question|Unlock this category|Coin shop|Streak shield|A streak shield protects your daily streak if you miss exactly one day. It is used automatically.|About|Journey of Knowledge is made for blind and low-vision players by the Bridge Tech community. Visit our channel and join us.|Developer: Saqib Ali
@@ -2029,7 +2032,7 @@ function screen(title,goBack,navActive){
   const hd=el("header",null,top_);
   if(back){const b=el("button","←",hd,"iconbtn");b.setAttribute("aria-label",t("back"));b.onclick=()=>{sfx("tap");back()}}
   const h=el("h1",title,hd);h.tabIndex=-1;h.focus();
-  setNav(navActive);window.scrollTo(0,0);
+  setNav(navActive);app.scrollTop=0;
 }
 window.goBack=()=>{if(back){back();return true}return false};
 
@@ -2201,6 +2204,7 @@ function about(){
   el("div",t("aboutText"),null,"q");
   el("div",t("devby"),null,"q qb");
   CHANNELS.forEach(c=>btn(c.name,()=>window.Android?Android.openUrl(c.url):window.open(c.url,"_blank","noopener"),{icon:"▶️",cls:"row"}));
+  btn(COMMUNITY.name,()=>window.Android?Android.openUrl(COMMUNITY.url):window.open(COMMUNITY.url,"_blank","noopener"),{icon:"💬",cls:"row"});
 }
 function help(){screen(t("help"),()=>settings());el("div",t("how"),null,"q")}
 function settings(){
